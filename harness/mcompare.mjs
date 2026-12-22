@@ -36,6 +36,10 @@
 // data (mlib.RELOC_EXCLUDE). --loose also excludes drawing temporaries and line heaps
 // (mlib.DRAW_EXCLUDE), for candidates whose drawing differs. The first
 // divergence is reported with symbol names, then per-address counts.
+// --work (with --tube): the candidate's parasite's work per flight iteration
+// too (tube/tools/tworklib.mjs: its own cycles, the interrupts' and the waits
+// for the host apart, and the host's cycles), the measure of a change to the
+// parasite's code: the "Work" line.
 // --deadregs: in the candidate, the registers and flags its port claims dead at
 // the return from the routines in mlib.DEAD_AFTER are scrambled there, so a
 // read of any of them diverges.
@@ -63,7 +67,7 @@ import { makeTracer } from "./mtrace.mjs";
 import { parseArgs } from "./args.mjs";
 
 const args = parseArgs({ iters: "value", ref: "value", rsyms: "value", cand: "value", csyms: "value", seed: "value", loose: "flag", deadregs: "flag", window: "value",
-    out: "value", shots: "value", maxsecs: "value", nopatch: "flag", norefcache: "flag", views: "flag", trace: "value", crater: "flag", tube: "value",
+    out: "value", shots: "value", maxsecs: "value", nopatch: "flag", norefcache: "flag", views: "flag", trace: "value", crater: "flag", tube: "value", work: "flag",
     refpatch: "value", candpatch: "value", pose: "value", norandat: "flag", nokeeprand: "flag", nosites: "value" });
 for (const [d, s] of [["ref", "rsyms"], ["cand", "csyms"]])       // (a disc with another build's symbols hooks the wrong addresses)
     if (!args[d] !== !args[s]) { console.error(`--${d} and --${s} go together`); process.exit(2); }
@@ -103,6 +107,7 @@ if (args.pose && !POSE) { console.error(`unknown --pose ${args.pose}`); process.
 if (RPATCH) console.log(`reference patch: ${RPATCH.path} (${RPATCH.sites.length} sites, ${RPATCH.code.reduce((n, [, b]) => n + b.length, 0)} bytes of code)`);
 if (CPATCH) console.log(`candidate patch: ${CPATCH.path} (${CPATCH.sites.length} sites, ${CPATCH.code.reduce((n, [, b]) => n + b.length, 0)} bytes of code)`);
 
+let workOf = null;
 async function run(label, disc, sy, seed, seedBoot, refPatch) {
     const pilot = makePilot({ views: !!args.views });   // --views: the pilot changes view in flight
     const phases = [];
@@ -110,10 +115,13 @@ async function run(label, disc, sy, seed, seedBoot, refPatch) {
     const traceOut = [];
     const tracer = args.trace ? makeTracer(args.trace, sy, traceOut) : null;
     const t0 = Date.now();
+    // --work (with --tube): the parasite's work per flight iteration (tube/tools/tworklib.mjs)
+    if (args.work && args.tube && label === "cand") workOf = (await import("../tube/tools/tworklib.mjs")).makeWork(sy, {});
+    const wk = label === "cand" ? workOf : null;
     const r = await runElite({
         disc, syms: sy, pilot, refPatch, deadRegs: !!args.deadregs && label === "cand", iters: ITERS, maxSecs: +(args.maxsecs || 4 * ITERS), tube: label === "cand" ? args.tube : undefined,
         patch: args.nopatch ? null : args.crater ? (o => { patchCommander(o); o.wr(o.sy.tek, [o.rb(o.sy.tek) | 2]); }) : patchCommander, seed, seedBoot,
-        onIter: (i, s, res) => { phases.push(pilot.P.phase); if (tracer) tracer(i, s, res); if (POSE) POSE(i, (res.tube ? res.cpu : s._machine.processor).ramRomOs, sy); },   // (the Tube: the parasite's memory
+        onIter: (i, s, res) => { phases.push(pilot.P.phase); if (wk) wk.onIter(i, res); if (tracer) tracer(i, s, res); if (POSE) POSE(i, (res.tube ? res.cpu : s._machine.processor).ramRomOs, sy); },   // (the Tube: the parasite's memory
         shots: SHOTS, onShot: async (s, i) => writeFileSync(`${OUT}/${label}-${String(i).padStart(6, "0")}.png`, await s.screenshotActive({ scale: 1 })),
     });
     if (r.siteN) console.log(`${label}: patch sites run: ${Object.entries(r.siteN).map(([n, c]) => n + " " + c).join(", ") || "none"}`);
@@ -332,6 +340,7 @@ log(`  emulated time to iteration ${n - 1}: ref ${ref.iterTimes[n - 1]?.toFixed(
 writeFileSync(`${OUT}/report.txt`, report.join("\n") + "\n");
 writeFileSync(`${OUT}/keys-ref.txt`, ref.keyLog.map(k => k.join(" ")).join("\n") + "\n");
 writeFileSync(`${OUT}/keys-cand.txt`, cand.keyLog.map(k => k.join(" ")).join("\n") + "\n");
+if (workOf) log(workOf.report(`Work (${args.tube}, ${process.env.TUBEMHZ || 3} MHz)`));
 if (ok && firstDiv < 0 && complete) { log(`MCOMPARE PASS ${rs.all.toFixed(2)} ${cs.all.toFixed(2)}`); process.exit(0); }
 log(`MCOMPARE FAIL ${cand.page0d?.length ? "page &0D written" : !ok ? "regions" : firstDiv >= 0 ? "divergence at " + firstDiv : "incomplete"}`);
 process.exit(1);
