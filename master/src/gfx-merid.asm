@@ -1477,29 +1477,10 @@ ENDMACRO
 
 MACRO PR_SIDE b, o, f
  LDA b
-IF _TPART = 1            \ (Tube: the parasite keeps the two passes until overlay S has
- CPY pr_tk+o             \ room for the one, 82 bytes)
- BCC n0
- EOR pr_c+R_M1
-.n0
- CPY pr_tk+o+1
- BCC n1
- EOR pr_c+R_M2
-.n1
- CPY pr_tk+o+2
- BCC n2
- EOR #&80
-.n2
- CPY pr_tk+o+3
- BCC n3
- EOR #&80
-.n3
-ELSE
  PR_TH pr_tk+o, pr_c+R_M1
  PR_TH pr_tk+o+1, pr_c+R_M2
  PR_THI pr_tk+o+2, &80
  PR_THI pr_tk+o+3, &80
-ENDIF
  STA f
  AND #3
  CMP #3
@@ -1862,30 +1843,12 @@ ENDIF
  JMP pcr2
 .pre1
  TAY
-IF _TPART <> 1
  LDX #255               \ (pr_ke: none yet)
  STX pr_ke
-ENDIF
  PR_SIDE pr_bd, 0, pr_fd
  PR_SIDE pr_bu, 4, pr_fu
  PR_HEADS pr_fd, pr_hd, pr_hdm, pr_hdp
  PR_HEADS pr_fu, pr_hu, pr_hum, pr_hup
-IF _TPART = 1
- LDA #255
- STA pr_ke
- LDX #7
-.pre2
- LDA pr_tk,X
- CMP ZK
- BCC pre3
- BEQ pre3
- CMP pr_ke
- BCS pre3
- STA pr_ke
-.pre3
- DEX
- BPL pre2
-ENDIF
  CLC
  LDA pr_ke
  ADC pr_c+R_YC
