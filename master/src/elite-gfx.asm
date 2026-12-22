@@ -199,6 +199,8 @@ INCLUDE "src/gfx-hangar.asm"   \ the hangar's frame (HALL; its tables: gfx-hanga
 .F_RP   SKIP 29 * MAXSH \ the ship records (F_SHIP): INWK 0-8, XX16, XX0
 F_SZL = F_RP + 6 * MAXSH  \ (the ship's z, INWK 6-7: the sort's, T_KFRAME's)
 F_SZH = F_RP + 7 * MAXSH
+F_RPB = F_RP + 18 * MAXSH \ (the records' fields 18-22 and 23-28: the Tube's
+F_RPC = F_RP + 23 * MAXSH \ parasite has them apart, tube/src/p-ws.asm)
 .F_TMR  SKIP 24         \ the text map's non-empty cells per row
 .F_BX   SKIP 10         \ the energy bomb's bolt (f_bomb), BOMBTBX and BOMBTBY
 .F_BY   SKIP 10         \ as F_BOMB found them

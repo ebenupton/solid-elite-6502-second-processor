@@ -614,9 +614,15 @@ IF _TPART <> 2             \ (Tube: the parasite's part; docs/TUBE-MAP.md)
   LDA INWK+k
   STA F_RP+k*MAXSH,X
  NEXT
- FOR k, 0, 19           \ (XX16 and XX0 are one block)
-  LDA XX16+k
-  STA F_RP+(9+k)*MAXSH,X
+ FOR k, 0, 19           \ (XX16 and XX0 are one block; the records' fields 18 on
+  LDA XX16+k             \ are F_RPB's and F_RPC's, which on the Tube's parasite are
+  IF 9+k < 18            \ elsewhere: tube/src/p-ws.asm)
+   STA F_RP+(9+k)*MAXSH,X
+  ELIF 9+k < 23
+   STA F_RPB+(9+k-18)*MAXSH,X
+  ELSE
+   STA F_RPC+(9+k-23)*MAXSH,X
+  ENDIF
  NEXT
  LDA F_DLP
  STA F_SPL,X
@@ -3938,7 +3944,13 @@ FC_PLLE = &5F : FC_PLLO = &AF
   STA INWK+k
  NEXT
  FOR k, 0, 19
-  LDA F_RP+(9+k)*MAXSH,X
+  IF 9+k < 18
+   LDA F_RP+(9+k)*MAXSH,X
+  ELIF 9+k < 23
+   LDA F_RPB+(9+k-18)*MAXSH,X
+  ELSE
+   LDA F_RPC+(9+k-23)*MAXSH,X
+  ENDIF
   STA XX16+k
  NEXT
  LDA F_SX4,X

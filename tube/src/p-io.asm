@@ -102,21 +102,6 @@ PBN     = PR1N - 1      \ bytes sent a doorbell (one spare: a byte ppump sends
  STA PR1D               \ (room: straight to the host, interrupts still off)
  RTS
 
-\ pwait: with interrupts off, let the doorbell's IRQ in; if a doorbell waits
-\ but no IRQ came, the Tube's I flag is off (the MOS's), so send a byte by
-\ polling. Clobbers A and Y (here, before the ring
-\ stubs, which it keeps within their page: RQ_END's ASSERT)
-
-.pwait
- CLI
- NOP
- SEI
- BIT PR1S
- BPL pwt9
- JSR ppump
-.pwt9
- RTS
-
 \ The ring stubs: ptx's and each send site's, back to the instruction after
 \ the site's STA or STX PR1D. The IRQ never leaves ring mode while the
 \ interrupted code is in here (RQ_START to RQ_END). They leave the I flag as
@@ -204,6 +189,23 @@ PBN     = PR1N - 1      \ bytes sent a doorbell (one spare: a byte ppump sends
  JMP pem_s5 + 8
 .RQ_END
  ASSERT HI(RQ_START) = HI(rq_pem_s5)   \ (ppring stores one high byte)
+
+\ pwait: with interrupts off, let the doorbell's IRQ in; if a doorbell waits
+\ but no IRQ came, the Tube's I flag is off (the MOS's), so send a byte by
+\ polling. Clobbers A and Y (here, after the ring
+\ stubs, or before them, wherever keeps them within their page: RQ_END's
+\ ASSERT)
+
+.pwait
+ CLI
+ NOP
+ SEI
+ BIT PR1S
+ BPL pwt9
+ JSR ppump
+.pwt9
+ RTS
+
 
 \ rpg: a stub's write pointer has left its page: the next page's 255; then
 \ wait (the IRQ sending from the ring) while the reader is in that page a lap

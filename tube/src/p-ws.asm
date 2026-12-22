@@ -100,7 +100,9 @@ ASSERT LO(R_NDISCR) = 0
 .F_SUX      SKIP 2          \ (the sun's centre this frame: F_PLANET's)
 .F_SUY      SKIP 2
 .F_DCOL     SKIP 2          \ disc colour index in each buffer's disc layer
-.F_RP       SKIP 29 * MAXSH \ the ship records (F_SHIP): INWK 0-8, XX16, XX0
+.F_RP       SKIP 18 * MAXSH \ the ship records (F_SHIP): INWK 0-8, XX16 (fields
+                            \ 0-17 here; 18-22 and 23-28, F_RPB and F_RPC, are
+                            \ the frame's scratch, below)
 F_SZL = F_RP + 6 * MAXSH    \ (the ship's z, INWK 6-7: the sort's, T_KFRAME's)
 F_SZH = F_RP + 7 * MAXSH
 .F_DSX      SKIP NDSTAR
@@ -115,7 +117,7 @@ F_SZH = F_RP + 7 * MAXSH
 .R_SN       SKIP 1
 .R_SCOL     SKIP 1
 .PWS_END
-FOR k, 0, 28                \ (no record's MAXSH bytes across a page)
+FOR k, 0, 17                \ (no record's MAXSH bytes across a page)
  ASSERT HI(F_RP + k * MAXSH) = HI(F_RP + k * MAXSH + MAXSH - 1)
 NEXT
 ASSERT HI(R_SS) = HI(F_DSS + NDSTAR - 1) AND HI(R_SX) = HI(R_SX + 23)
@@ -214,11 +216,20 @@ ASSERT HI(fp_x) = HI(fp_b + 8)
 .pd_wr      SKIP 1
 .pd_fl      SKIP 1
 .f_zsv      SKIP &22 + 16   \ F_FRAME's keep of &06-&27 and FZ's &D2-&E1
+.F_RPB      SKIP 5 * MAXSH  \ the ship records' fields 18-22 (F_SHIP, f_proj: with
+                            \ F_SR's lifetime: written by F_SHIP, read by the frame)
+FOR k, 0, 4
+ ASSERT HI(F_RPB + k * MAXSH) = HI(F_RPB + k * MAXSH + MAXSH - 1)
+NEXT
 ASSERT P% < LSX2 + 255
 ORG LSY2 + 1
 F_SRN = MAXSH * 15          \ (the most faces is 15)
 .F_SR       SKIP F_SRN      \ the ships' faces' levels (F_SHIP; F_INIT's keep of
                             \ &06-&27 before the first frame)
+.F_RPC      SKIP 6 * MAXSH  \ the ship records' fields 23-28 (as F_RPB)
+FOR k, 0, 5
+ ASSERT HI(F_RPC + k * MAXSH) = HI(F_RPC + k * MAXSH + MAXSH - 1)
+NEXT
 ASSERT P% <= LSY2 + 256
 
 ORG PWS_END
