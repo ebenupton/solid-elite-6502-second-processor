@@ -440,6 +440,7 @@ ENDIF
   TAX
 IF _TPART <> 2             \ (the Tube's Master host: the star records' operands only)
   LDA r_sbh_dl,X          \ group r_dl
+  STA r_pt162+2
   STA r_pt408+2
   STA r_pt409+2
   STA r_pt01+2
@@ -503,6 +504,8 @@ IF _TPART <> 2
   STA r_pt149+2
   STA r_pt157+2
   LDA r_sbh_sr,X          \ group r_sr
+  STA r_pt163+2
+  STA r_pt164+2
   STA r_pt18+2
   STA r_pt22+2
   STA r_pt51+2
