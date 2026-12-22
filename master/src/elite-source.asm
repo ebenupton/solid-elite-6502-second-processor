@@ -15546,6 +15546,8 @@ ENDIF
                         \ and distance z_hi, so we draw it if it's still on
                         \ screen, otherwise we recycle it as a new bit of
                         \ stardust and draw that
+IF _TPART = 1           \ (the Tube's parasite: S8's tables, 512 bytes for about 60
+                        \ cycles an iteration, are the Master's only)
 
  LDA SX,Y               \ Set X1 to x_hi, so the new x-coordinate is in
  STA X1                 \ (x_hi x_lo) and the high byte is in X1
@@ -15634,6 +15636,67 @@ ENDIF
  BCS P%+4
  LDA #3
  STA R_SS,Y
+
+ELSE
+
+                        \
+                        \ Port: the kill tests and the screen coordinates come
+                        \ from two tables by the signed high byte (STXS and
+                        \ STYS, HAZEL): STXS gives the screen x (X1 + 128, as
+                        \ below), or &FF where |x_hi| >= 120 (kill); STYS the
+                        \ screen y (#Y + 1 - Y1, 1 to 191), &FE where it is off
+                        \ the screen (96 <= |y_hi| < 120), or &FF where
+                        \ |y_hi| >= 120 (kill). KILL1 is reached with C set, as
+                        \ before (CMP #&FF, equal)
+
+ LDX SX,Y               \ Set X1 to x_hi, and if |x_hi| >= 120 jump to KILL1
+ STX X1                 \ to recycle this particle
+ LDA STXS,X
+ CMP #&FF
+ BEQ KILL1
+
+ LDA YY+1               \ Set Y1 and y_hi to the high byte of YY in YY+1, and
+ STA SY,Y               \ if |y_hi| >= 120 jump to KILL1 to recycle this
+ STA Y1                 \ particle
+ TAX
+ LDA STYS,X
+ CMP #&FF
+ BEQ KILL1
+ STA T                  \ (T = the screen y, or &FE)
+
+ LDA SZ,Y               \ If z_hi < 16 then jump to KILL1 to recycle this
+ CMP #16                \ particle, as it's so close that it's effectively gone
+ BCC KILL1              \ past us, and rejoin at STC1 with the new particle
+
+ STA ZZ                 \ Set ZZ to the z-coordinate in z_hi
+
+.STC1
+
+ LDX X1                 \ X = the screen x
+ LDA STXS,X
+ TAX
+
+ LDA T                  \ Off the screen (&FE): R_SS = 0 at stmo, with C set,
+ CMP #&FE               \ as H_STAROFF
+ BCS stmo
+
+ STA R_SY,Y             \ Record star Y's position for the renderer, as H_STAR
+ TXA                    \ does in record mode (R_SS: 2 = a dash, ZZ >= 80, 3 =
+ STA R_SX,Y             \ a double-height dash), with C = (ZZ >= 80)
+ LDA #2
+ LDX ZZ
+ CPX #80
+ BCS P%+4
+ LDA #3
+ STA R_SS,Y
+ BRA stmn
+
+.stmo
+
+ LDA #0                 \ Off screen: R_SS = 0, as H_STAROFF in record mode,
+ STA R_SS,Y             \ with C set
+
+ENDIF
 
 .stmn
 
