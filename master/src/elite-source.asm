@@ -33443,29 +33443,6 @@ ENDIF
 
 .SPS2
 
-IF _TPART = 1           \ Port (Tube): the parasite keeps DVID4 here until the
-                        \ grind finds room for SPST (64 bytes)
- ASL A                  \ Set X = |A| * 2, and set the C flag to the sign bit of
- TAX                    \ A
-
- LDA #0                 \ Set Y to have the sign bit from A in bit 7, with the
- ROR A                  \ rest of its bits zeroed, so Y now contains the sign of
- TAY                    \ the original argument
-
- LDA #20                \ Set Q = 20
- STA Q
-
- TXA                    \ Copy X into A, so A now contains the argument A * 2
-
- JSR DVID4              \ Calculate the following:
-                        \
-                        \   P = A / Q
-                        \     = |argument A| * 2 / 20
-                        \     = |argument A| / 10
-
- LDX P                  \ Set X to the result
-
-ELSE
 
                         \ Port: |A| / 10 from a table of i DIV 5 (SPST) by
                         \ i = |A| DIV 2, rather than by DVID4 with Q = 20 (the
@@ -33483,8 +33460,6 @@ ELSE
  TAX
 
  CLC                    \ Return with the C flag clear
-
-ENDIF
 
  TYA                    \ If the sign of the original argument A is negative,
  BMI LL163              \ jump to LL163 to flip the sign of the result

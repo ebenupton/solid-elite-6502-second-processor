@@ -5389,8 +5389,6 @@ ENDIF
 \
 \ ******************************************************************************
 
-IF _TPART <> 1           \ (Tube: not on the parasite yet, as SPS2's use)
-
 .SPST
 
  FOR I%, 0, 63
@@ -5398,8 +5396,6 @@ IF _TPART <> 1           \ (Tube: not on the parasite yet, as SPS2's use)
   EQUB I% DIV 5
 
  NEXT
-
-ENDIF
 
 \ ******************************************************************************
 \
