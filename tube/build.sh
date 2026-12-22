@@ -47,6 +47,7 @@ f = open("src/fonts/P.FONT.bin", "rb").read()
 open("build/fontw.asm", "w").write(" EQUB " + ", ".join("&%02X" % (f[8 * i] & 15) for i in range(96)) + "\n")
 PY
 TUBE=1 python3 tools/streams.py tube >> build/compile.txt || { tail -20 build/compile.txt; exit 1; }
+python3 tsrc/../tools/facesx.py src/gfx-faces.asm build/gfx-faces-t.asm >> build/compile.txt   # (the face lists, the pirates' and the hermit's shared: M9)
 $BEEBASM -i build/elite-data-bdata.asm -v >> build/compile.txt 2>&1 || { tail -20 build/compile.txt; exit 1; }
 # the renderer's constants for the Master host (h-layout.asm): elite-gfx.asm
 # to its shared workspace's ORG, but its banks (the host's are its own), and

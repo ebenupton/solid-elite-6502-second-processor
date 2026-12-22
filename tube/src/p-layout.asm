@@ -55,7 +55,8 @@ PRINT "Parasite: data end at &", ~P%
 
 .PF_START
  INCLUDE "build/gfx-frame-frame.asm"   \ (streams.py's frame pass)
- INCLUDE "src/gfx-faces.asm"
+ INCLUDE "build/gfx-faces-t.asm"         \ (the face lists, the pirates' and the hermit's shared:
+                                        \ tube/tools/facesx.py)
  INCLUDE "src/gfx-light6.asm"
  INCLUDE "build/gfx-light-6.asm"         \ (L_REC)
  INCLUDE "build/gfx-light-4.asm"         \ (L_SUN, from G_FRAME and G_HANGAR)

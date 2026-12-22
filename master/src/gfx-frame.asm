@@ -2371,6 +2371,14 @@ ASSERT fsd_zl = RZ_T0 AND fsd_x = RZ_T5
 .f_si   EQUB 0          \ ship index being drawn
 .f_nf   EQUB 0
 .f_f    EQUB 0          \ face number
+IF _TPART = 1
+.fh_cur EQUB 0          \ (M9) fsh_hue's patch: 0 the list's hues, else FC_HUEn's
+.fh_tab                 \ fsh_hue's six bytes: the list's hue, then FC_HUE15's,
+ EQUB &B1, fz_ft, &4A, &4A, &4A, &4A    \ FC_HUE24's and FC_HUE26's by f_f
+ EQUB &AC, LO(f_f), HI(f_f), &B9, LO(FC_HUE15), HI(FC_HUE15)
+ EQUB &AC, LO(f_f), HI(f_f), &B9, LO(FC_HUE24), HI(FC_HUE24)
+ EQUB &AC, LO(f_f), HI(f_f), &B9, LO(FC_HUE26), HI(FC_HUE26)
+ENDIF
 .f_x4   EQUB 0
 .f_cnt  EQUB 0          \ item counter (details, fins)
 .f_k    EQUB 0          \ fin pass: number of its two faces visible
@@ -2404,6 +2412,40 @@ ASSERT fsd_zl = RZ_T0 AND fsd_x = RZ_T5
  STA fz_dt
  LDA FC_DETTAB+1,Y
  STA fz_dt+1
+IF _TPART = 1            \ (the Tube's parasite, M9: the pirates' and the hermit's
+ LDY F_STYP,X           \ face lists are their originals', build/gfx-faces-t.asm,
+ LDA #0                 \ with their own hues from FC_HUE24, 26 and 15: fsh_hue
+ CPY #15                \ patched for the type, A = its fh_tab entry, 0 for the
+ BCC fsh_h1             \ list's own hues)
+ BEQ fsh_h15
+ CPY #24
+ BEQ fsh_h24
+ CPY #26
+ BNE fsh_h1
+ LDA #18
+ BNE fsh_h1
+.fsh_h24
+ LDA #12
+ BNE fsh_h1
+.fsh_h15
+ LDA #6
+.fsh_h1
+ CMP fh_cur
+ BEQ fsh_h9
+ STA fh_cur
+ TAY
+ PHX
+ LDX #0
+.fsh_h2
+ LDA fh_tab,Y
+ STA fsh_hue,X
+ INY
+ INX
+ CPX #6
+ BNE fsh_h2
+ PLX
+.fsh_h9
+ENDIF
  LDA F_SPL,X            \ the faces' levels
  STA fz_dl
  LDA F_SPH,X
@@ -2450,6 +2492,9 @@ ASSERT fsd_zl = RZ_T0 AND fsd_x = RZ_T5
  LDA fz_t               \ the face's level
  AND #31
  TAX
+IF _TPART = 1
+.fsh_hue                \ (the Tube's parasite: 6 bytes, patched by f_ship to
+ENDIF                   \ LDY f_f : LDA FC_HUEn,Y for a shared list, M9)
  LDA (fz_ft),Y          \ its hue ramp
  LSR A
  LSR A
