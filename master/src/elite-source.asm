@@ -15717,19 +15717,61 @@ ENDIF
                         \ recycle that particle, starting it at a random
                         \ position that isn't too close to the centre point
 
+IF _TPART = 1           \ (the Tube's parasite: S11 waits for room)
  JSR DORND              \ Set A and X to random numbers
+ELSE
+ LDA RAND               \ Set A and X to random numbers (Port: DORND in line)
+ ROL A
+ TAX
+ ADC RAND+2
+ STA RAND
+ STX RAND+2
+ LDA RAND+1
+ TAX
+ ADC RAND+3
+ STA RAND+1
+ STX RAND+3
+ENDIF
 
  ORA #4                 \ Make sure A is at least 4 and store it in Y1 and y_hi,
  STA Y1                 \ so the new particle starts at least 4 pixels above or
  STA SY,Y               \ below the centre of the screen
 
+IF _TPART = 1           \ (the Tube's parasite: S11 waits for room)
  JSR DORND              \ Set A and X to random numbers
+ELSE
+ LDA RAND               \ Set A and X to random numbers (Port: DORND in line)
+ ROL A
+ TAX
+ ADC RAND+2
+ STA RAND
+ STX RAND+2
+ LDA RAND+1
+ TAX
+ ADC RAND+3
+ STA RAND+1
+ STX RAND+3
+ENDIF
 
  ORA #8                 \ Make sure A is at least 8 and store it in X1 and x_hi,
  STA X1                 \ so the new particle starts at least 8 pixels either
  STA SX,Y               \ side of the centre of the screen
 
+IF _TPART = 1           \ (the Tube's parasite: S11 waits for room)
  JSR DORND              \ Set A and X to random numbers
+ELSE
+ LDA RAND               \ Set A and X to random numbers (Port: DORND in line)
+ ROL A
+ TAX
+ ADC RAND+2
+ STA RAND
+ STX RAND+2
+ LDA RAND+1
+ TAX
+ ADC RAND+3
+ STA RAND+1
+ STX RAND+3
+ENDIF
 
  ORA #144               \ Make sure A is at least 144 and store it in ZZ and
  STA SZ,Y               \ z_hi so the new particle starts in the far distance
