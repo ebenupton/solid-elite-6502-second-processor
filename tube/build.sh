@@ -452,14 +452,7 @@ hbasm() {
   done
   echo "Model B:"; grep -iE "error" -A3 build/compile-hb.txt | head -8
 }
-$NM src/gfx-frame_cold.asm build/nmos/gfx-frame_cold.asm --report build/nmos/gfx-frame_cold.txt \
-  --sub " PLY
- JMP fsg8= PLA                    \\ (NMOS: PLY; A dead at fsg8)
- TAY
- JMP fsg8" --sub " PLY
- JMP fsg3= PLA
- TAY
- JMP fsg3" > /dev/null
+$NM src/gfx-frame_cold.asm build/nmos/gfx-frame_cold.asm --report build/nmos/gfx-frame_cold.txt > /dev/null
 for f in tsrc/h-main.asm tsrc/h-cold.asm tsrc/h-panel.asm tsrc/h-prim.asm src/gfx-gluehooks.asm src/gfx-gvars.asm src/gfx-frame.asm; do
   b=$(basename $f .asm); $NM $f build/nmos/$b.asm --report build/nmos/$b.txt > /dev/null
 done
