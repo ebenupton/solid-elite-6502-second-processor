@@ -3132,13 +3132,10 @@ ENDIF
 \ last text steps (F_TCH, whose bit is then cleared), and elsewhere those
 \ whose pixels something overwrote this frame
 
-IF _TPART <> 1           \ (the Tube's parasite: the fast path waits for room in overlay S)
 .ft2j
  JMP ft2g              \ (f_text2's general walk, out of the fast path's reach)
 
-ENDIF
 .f_text2
-IF _TPART <> 1
  LDX f_tlo              \ the usual case first: one row to look at (f_tlo =
  BMI ft2j               \ f_thi), with characters, unchanged for this buffer
  CPX f_thi              \ (F_TCH), and nothing written over it this frame:
@@ -3180,7 +3177,6 @@ IF _TPART <> 1
  STA f_tany
  RTS
 
-ENDIF
 .ft2g
  LDX #&FF               \ (fz_i: the last row with a character, if any)
  STX fz_i
