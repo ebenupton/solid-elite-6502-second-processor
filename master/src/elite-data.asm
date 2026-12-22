@@ -9037,6 +9037,7 @@ ENDIF
 \  Deep dive: Extended system descriptions
 \             Extended text tokens
 \             The Constrictor mission
+\       Area: cold
 \       Tube: ovl D
 \
 \ ------------------------------------------------------------------------------
@@ -9099,6 +9100,7 @@ ENDIF
 \  Deep dive: Extended system descriptions
 \             Extended text tokens
 \             The Constrictor mission
+\       Area: cold
 \       Tube: ovl D
 \
 \ ------------------------------------------------------------------------------
@@ -9168,6 +9170,7 @@ ENDIF
 \  Deep dive: Extended system descriptions
 \             Extended text tokens
 \             The Constrictor mission
+\       Area: cold
 \       Tube: ovl D
 \
 \ ------------------------------------------------------------------------------
