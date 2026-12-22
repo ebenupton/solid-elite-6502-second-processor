@@ -10,32 +10,42 @@
 \ ******************************************************************************
 
 \ DIALS: the indicators' values to the host (C_PDIALS), which draws them as the
-\ Master port's DIALS; then the compass (COMPAS, whose dot is DOT's below)
+\ Master port's DIALS; then the compass (COMPAS, whose dot is DOT's below).
+\ The values in line (h_pdials receives them in this order), each a load and
+\ a send: no table of their addresses to walk
 
 .DIALS
  LDA #C_PDIALS
  JSR ptx
- LDX #0
-.pdi1
- LDA pdtl,X             \ the inputs' addresses
- STA pdi2+1
- LDA pdth,X
- STA pdi2+2
-.pdi2
- LDA &FFFF              \ (patched)
+ LDA DELTA
  JSR ptx
- INX
- CPX #PDN
- BNE pdi1
+ LDA ALP1
+ JSR ptx
+ LDA ALP2
+ JSR ptx
+ LDA BETA
+ JSR ptx
+ LDA BET1
+ JSR ptx
+ LDA MCNT
+ JSR ptx
+ LDA ENERGY
+ JSR ptx
+ LDA FSH
+ JSR ptx
+ LDA ASH
+ JSR ptx
+ LDA QQ14
+ JSR ptx
+ LDA CABTMP
+ JSR ptx
+ LDA GNTMP
+ JSR ptx
+ LDA ALTIT
+ JSR ptx
+ LDA FLH
+ JSR ptx
  JMP COMPAS
-
-.pdtl                   \ DIALS' inputs (h_pdials receives them in this order)
- EQUB LO(DELTA), LO(ALP1), LO(ALP2), LO(BETA), LO(BET1), LO(MCNT), LO(ENERGY)
- EQUB LO(FSH), LO(ASH), LO(QQ14), LO(CABTMP), LO(GNTMP), LO(ALTIT), LO(FLH)
-PDN = P% - pdtl
-.pdth
- EQUB HI(DELTA), HI(ALP1), HI(ALP2), HI(BETA), HI(BET1), HI(MCNT), HI(ENERGY)
- EQUB HI(FSH), HI(ASH), HI(QQ14), HI(CABTMP), HI(GNTMP), HI(ALTIT), HI(FLH)
 
 \ DOT: the compass dot (COMX, COMY, COMC) to the host (C_PDOT), which EORs it
 \ as the Master port's DOT; returns as DOT: X1 = COMX, COL = COMC, Y1 = COMY
