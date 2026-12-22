@@ -20,6 +20,8 @@ MAXSH = NOSH            \ (elite-gfx.asm's: one record a ship slot at most)
 MAXLN = MAXSH
 MAXDT = MAXSH
 GFXBANK = 6             \ (the frame layer's bank on the Master: unused here)
+FPOISON = FALSE         \ (TRUE: a test build, F_FRAME poisons the zero page bytes it
+                        \ does not keep, gfx-frame.asm)
 ELITEBANK = HOMEBANK
 ONEPASS = FALSE         \ R_POLY's 8-bit polygons by the one-pass span generator
 OPTUBE = TRUE           \ the Tube's: every polygon in one pass (p-onepass.asm, each
