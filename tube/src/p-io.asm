@@ -102,6 +102,21 @@ PBN     = PR1N - 1      \ bytes sent a doorbell (one spare: a byte ppump sends
  STA PR1D               \ (room: straight to the host, interrupts still off)
  RTS
 
+\ pwait: with interrupts off, let the doorbell's IRQ in; if a doorbell waits
+\ but no IRQ came, the Tube's I flag is off (the MOS's), so send a byte by
+\ polling. Clobbers A and Y (here, before the ring
+\ stubs, which it keeps within their page: RQ_END's ASSERT)
+
+.pwait
+ CLI
+ NOP
+ SEI
+ BIT PR1S
+ BPL pwt9
+ JSR ppump
+.pwt9
+ RTS
+
 \ The ring stubs: ptx's and each send site's, back to the instruction after
 \ the site's STA or STX PR1D. The IRQ never leaves ring mode while the
 \ interrupted code is in here (RQ_START to RQ_END). They leave the I flag as
@@ -228,20 +243,6 @@ PBN     = PR1N - 1      \ bytes sent a doorbell (one spare: a byte ppump sends
  PLY
  PLA
  PLP
- RTS
-
-\ pwait: with interrupts off, let the doorbell's IRQ in; if a doorbell waits
-\ but no IRQ came, the Tube's I flag is off (the MOS's), so send a byte by
-\ polling. Clobbers A and Y
-
-.pwait
- CLI
- NOP
- SEI
- BIT PR1S
- BPL pwt9
- JSR ppump
-.pwt9
  RTS
 
 \ ppump: with interrupts off, one byte from the ring into register 1 if it
