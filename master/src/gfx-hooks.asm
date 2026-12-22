@@ -108,11 +108,19 @@ ENDIF
  BIT #hst9-hstp-2       \ outside it; was LDA QQ11 : ORA GFORCE : BNE hst9)
  TXA
  STA R_SX,Y
- LDA #2
+IF _TPART = 1            \ (the Tube's parasite: no clip bit, S6 being the Master's:
+ LDA #2                 \ the hosts' R_STARPLOT clips every record)
  LDX ZZ
  CPX #80
  BCS P%+4
  LDA #3
+ELSE
+ LDA #&82               \ (bit 7: R_STARPLOT clips it, as the side views' and
+ LDX ZZ                 \ the other passes' stars can be outside the window)
+ CPX #80
+ BCS P%+4
+ LDA #&83
+ENDIF
  STA R_SS,Y
  RTS
 .hst9
