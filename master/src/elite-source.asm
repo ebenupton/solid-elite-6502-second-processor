@@ -49316,16 +49316,6 @@ ENDIF
  LDA DELTA              \ Set R to our speed in DELTA
  STA R
 
-IF _TPART = 1           \ Port (Tube): the parasite keeps the call until the
-                        \ grind finds room for MVT1 in line (31 bytes)
- LDA #%10000000         \ Set A to zeroes but with bit 7 set, so that (A R) is
-                        \ a 16-bit number containing -R, or -speed
-
- LDX #6                 \ Set X to the z-axis so the call to MVT1 does this:
- JSR MVT1               \
-                        \ (z_sign z_hi z_lo) = (z_sign z_hi z_lo) + (A R)
-                        \                    = (z_sign z_hi z_lo) - speed
-ELSE
 
                         \ Port: MVT1 with (A R) = (%10000000 DELTA) in line,
                         \ doing:
@@ -49362,8 +49352,6 @@ ELSE
  JSR mvt1c              \ else on in MVT1 with the carry
 
 .mv45c
-
-ENDIF
 
  LDA TYPE               \ If the ship type is not the sun (129) then skip the
  AND #%10000001         \ next instruction, otherwise return from the subroutine
