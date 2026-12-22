@@ -287,13 +287,12 @@ OVL_T = 3               \ (T: the divide cache's pages' image, tcur below)
 \ hangar's background (f_hback, fh_rect: STARS1 does not run while
 \ docked). Each call into T is preceded by JSR tneed, which loads T's image
 \ from the host's copy (C_OVLGET 3) if the pages hold the cache. STARS1
-\ (elite-source.asm) gives the pages back to the cache at its start if T
-\ is in (t_evict: the tags emptied); BEGIN does the same. The cache's
-\ values need nothing: an entry is read only after a miss has written its
-\ tag and its value. The image starts in the pages (PCODE: the boot runs
+\ (elite-source.asm) gives the pages back to STL1 at its start if T is
+\ in (t_evict: its offset quarter squares SQTL and SQTH made again); BEGIN
+\ does the same. The image starts in the pages (PCODE: the boot runs
 \ f_init1 there), so tcur starts with bit 7 set
 
-.tcur EQUB &FF          \ 0: the pages hold the cache; &FF: T's image
+.tcur EQUB &FF          \ 0: the pages hold SQTL and SQTH; &FF: T's image
 
 .tneed                  \ T in; keeps A, X, Y and the flags
  PHP
@@ -313,14 +312,26 @@ OVL_T = 3               \ (T: the divide cache's pages' image, tcur below)
  PLP
  RTS
 
-.t_evict                \ the pages back to the cache: the tags emptied (keeps Y)
+.t_evict                \ the pages back to STL1: SQTL and SQTH made again from
+ PHY                    \ QSL and QSH, QS(|i - 64|) for i = 0-255 (keeps Y)
  LDX #0
- TXA
  STX tcur
 .tev1
- STA STLZT,X
+ TXA
+ SEC
+ SBC #64
+ BCS tev2
+ EOR #&FF               \ (i < 64: 64 - i)
+ ADC #1
+.tev2
+ TAY
+ LDA QSL,Y
+ STA SQTL,X
+ LDA QSH,Y
+ STA SQTH,X
  INX
  BNE tev1
+ PLY
  RTS
 
 \ savc0: savosc's first byte (elite-source.asm's DELT: SNG47's DELT bug can

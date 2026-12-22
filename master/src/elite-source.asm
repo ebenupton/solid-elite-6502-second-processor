@@ -14773,35 +14773,30 @@ ENDIF
                         \ Port: patch b = A AND 31 (MULTS multiplies by
                         \ X AND 31) into one of STL1's three in-line MULTS
                         \ copies, MLSA (X = 0), MLS2A (X = MLS2A - MLSA) or
-                        \ MLSB (X = MLSB - MLSA): b into the CPX and the
-                        \ QSL+b / QSH+b operands, QSL-b / QSH-b (both bytes,
-                        \ as b may be 0) into the others; Y is the operand
-                        \ of the copy's BRA to its b = 0 path (here, before
-                        \ STARS1, so that the copies are within 256 bytes of
-                        \ MLSA)
+                        \ MLSB (X = MLSB - MLSA): 64 + b into the SQTL+64+b /
+                        \ SQTH+64+b operands' low bytes and 64 - b into the
+                        \ others' (the offset table's pages are fixed); Y is
+                        \ the operand of the copy's BRA to its b = 0 path
+                        \ (here, before STARS1, so that the copies are within
+                        \ 256 bytes of MLSA)
                         \
-                        \ If b is already patched in (the CPX operand holds
-                        \ the last b, and the assembled operands are those of
-                        \ b = 0), the operands are all set already, so return
-                        \ (STARS1 reads neither A nor C after this: STL1
-                        \ starts with LDA and CMP)
+                        \ If b is already patched in (the SQTL+64+b operand
+                        \ holds the last 64 + b, and the assembled operands
+                        \ are those of b = 0), the operands are all set
+                        \ already, so return (STARS1 reads neither A nor C
+                        \ after this: STL1 starts with LDA and CMP)
 
  AND #31
- CMP mla1+1,X
+ CLC
+ ADC #64
+ CMP mla2+1,X
  BEQ stlpr
- STA mla1+1,X
  STA mla2+1,X
  STA mla4+1,X
- EOR #&FF               \ A = -b, with C = 1 if and only if b = 0
- CLC
- ADC #1
+ EOR #%01111111         \ 64 - b = 128 - (64 + b) = (64 + b) EOR &7F + 1
+ INC A
  STA mla3+1,X
  STA mla5+1,X
- LDA #HI(QSL)-1
- ADC #0
- STA mla3+2,X
- ADC #HI(QSH)-HI(QSL)   \ (C = 0: no carry out of HI(QSL))
- STA mla5+2,X
 
                         \ Port: and the copy's first instruction: STA T when
                         \ b <> 0, else BRA to its b = 0 path (operand Y), as
@@ -14809,7 +14804,8 @@ ENDIF
                         \ changes, the assembled STA T stays: their own
                         \ paths, which give the same results)
 
- LDA mla1+1,X
+ LDA mla2+1,X
+ CMP #64
  BNE stlw0
  LDA #&80
  BRA stlw
@@ -14829,10 +14825,14 @@ ENDIF
 
  RTS
 
+IF _TPART <> 1           \ (the Tube's parasite has no divide cache: STL1 below)
+
 .stlff
 
  LDA #255               \ STL1's inlined DVID4z: R = 255, cached at stlxv
  JMP stlxv
+
+ENDIF
 
 .stl_dvs
 
@@ -14845,8 +14845,9 @@ ENDIF
  LSR P                  \
  ROR A                  \   A = 64 * speed / z_hi
 
- JMP stl_dvr            \ Rejoin the loop (Port: here, before STARS1, for the
-                        \ BCS that comes here)
+ JMP stl_dvc            \ Rejoin the loop through stl_dvc (Port: here, before
+                        \ STARS1, for the BCS that comes here), as q can be
+                        \ more than the offset table covers
 
 .STARS1
 
@@ -14864,6 +14865,8 @@ ENDIF
                         \ record-mode tests to patch (pxpat, and its in-line
                         \ copies of them), and no calls of PIXEL2
 
+IF _TPART <> 1
+
  LDA DELTA              \ Port: patch DELTA + 1, the tag of the divide cache's
  INC A                  \ entries for this speed, into STL1's CMP at stlk
  STA stlk+1
@@ -14873,6 +14876,8 @@ ENDIF
  BCS P%+4               \ a BRA (&80): every lookup misses, and as DELTA >= z_hi
  LDX #&80               \ for every z_hi, stlx divides at stl_dvs without
  STX stlk+2             \ caching
+
+ENDIF
 
  LDA ALP1               \ Port: patch the roll magnitude into MLSA and MLS2A
  LDX #0                 \ and the pitch magnitude into MLSB (STL1's in-line
@@ -14903,7 +14908,9 @@ ENDIF
                         \ These values are stored in (SX+Y SXL+Y), (SY+Y SYL+Y)
                         \ and (SZ+Y SZL+Y) respectively
 
- BRA STL1               \ Port: start the loop at STL1, past stlx and mlq9
+ BRA STL1               \ Port: start the loop at STL1, past stlx
+
+IF _TPART <> 1
 
 .stlx
 
@@ -14947,11 +14954,8 @@ ENDIF
  STA STLZV,X
  JMP stlr
 
-.mlq9
+ENDIF
 
- JSR mlqr               \ Port: the first MLU3 with |A| < q (rare): (A P) =
- JMP mlqj               \ |A| * q with C clear at mlqr, and rejoin (here, for
-                        \ the BCC in STL1 that comes here)
 
                         \ Port: STL1 makes no call on its common paths: the
                         \ multiplies MLU3 (twice), MLS1 and MLS2 and the
@@ -14978,6 +14982,43 @@ ENDIF
                         \ before they are next written. A miss divides at stlx
                         \ (before STL1) and fills the entry
 
+IF _TPART = 1
+
+                        \ Port (the Tube's parasite): no divide cache, as its
+                        \ two pages hold the offset quarter squares SQTL and
+                        \ SQTH (tube/src/p-layout.asm): R = 256 * DELTA / z_hi
+                        \ is divided every time, as stlx divides on a miss (DV42
+                        \ inline: Q = z_hi, and DELTA >= z_hi at stl_dvs), and
+                        \ goes on at stlr with the R the cache would give
+
+ LDX SZ,Y               \ Set Q = z_hi, as DV42 does
+ STX Q
+
+ LDA DELTA              \ If DELTA >= z_hi, do the full DVID4 at stl_dvs
+ CMP Q
+ BCC P%+5
+ JMP stl_dvs
+
+ TAX                    \ Set A = R = 256 * speed / z_hi (P = 0), as DV42,
+ BEQ stlr               \ with DVID4z inlined (A = 0 gives R = 0)
+ LDA log,X
+ STA widget
+ LDA logL,X
+ LDX Q
+ CMP logL,X             \ C = borrow from the low bytes of log(A) - log(Q)
+ LDA widget
+ SBC log,X
+ BCC stl1a
+ LDA #255               \ A >= Q in the logs: R = 255
+ BRA stlr
+
+.stl1a
+
+ TAX
+ LDA alogh,X
+
+ELSE
+
  LDX SZ,Y               \ Set A to the tag of z_hi's entry
  LDA STLZT,X
 
@@ -14988,6 +15029,8 @@ ENDIF
                         \ for DELTA = 255)
 
  LDA STLZV,X            \ A = R, from the cache
+
+ENDIF
 
 .stlr
 
@@ -15003,17 +15046,6 @@ ENDIF
  STA Q                  \ now have result 1 above:
                         \
                         \   Q = 64 * speed / z_hi
-
- STA mlq2+1             \ Port: patch q = Q into the two in-line copies of
- STA mlq4+1             \ MLU3 below (the demo port's per-star MLU patching,
- STA mlr2+1             \ f17d865 w_0050 and c9bfb3e w_0051): q into the
- STA mlr4+1             \ QSL+q / QSH+q operands, and 256 - q (q >= 1) into
- EOR #&FF               \ the QSL-q / QSH-q ones (they compare with Q itself,
- INC A                  \ CPX Q); C is untouched for the SBC below
- STA mlq3+1
- STA mlq5+1
- STA mlr3+1
- STA mlr5+1
 
  LDA SZL,Y              \ We now calculate the following:
  SBC DELT4              \
@@ -15033,6 +15065,21 @@ ENDIF
                         \   z = z - DELT4(1 0)
                         \     = z - speed * 64
 
+ LDA Q                  \ Port: patch q = Q into the two in-line copies of
+ CLC                    \ MLU3 below (the demo port's per-star MLU patching,
+ ADC #64                \ f17d865 w_0050 and c9bfb3e w_0051), as the offsets
+ STA mlq2+1             \ 64 + q and 64 - q into the offset quarter-square
+ STA mlq4+1             \ table SQTL/SQTH (here, after the subtraction above,
+ STA mlr2+1             \ which takes the C flag that came here). q <= 63 on
+ STA mlr4+1             \ this path (q = R / 4 OR 1); stl_dvs, whose q can be
+ LDA #64                \ larger, has its own copy of what follows (stl_dvc)
+ SEC
+ SBC Q
+ STA mlq3+1
+ STA mlq5+1
+ STA mlr3+1
+ STA mlr5+1
+
  LDA SY,Y               \ grind: MLU1 inlined, so set Y1 = y_hi and then
  STA Y1                 \ (Port: MLU3 in line, with Q patched in):
                         \
@@ -15045,28 +15092,28 @@ ENDIF
                         \
                         \ Port: (A P) = |A| * Q with C clear, as MLU3 gives
                         \ (MLU3 also leaves X = 0; nothing in STL1 reads X or
-                        \ T after it), with q patched in at mlq2 and mlq4 and
-                        \ 256 - q at mlq3 and mlq5 (1 <= q <= 255, so the high
-                        \ bytes are fixed). For |A| >= q the product is
-                        \ QS(|A| + q) - QS(|A| - q), exactly as MU11 computes
-                        \ it; |A| < q calls mlqr (at mlq9)
+                        \ T after it), with 64 + q patched in at mlq2 and mlq4
+                        \ and 64 - q at mlq3 and mlq5: the product is
+                        \ QS(|A| + q) - QS(||A| - q|), exactly as MU11 computes
+                        \ it, read from the offset table SQTL/SQTH (QS(|i - 64|)
+                        \ at i), which holds both for every |A| <= 127 and
+                        \ q <= 63 in one page each, with no test of |A| < q
 
  AND #%01111111         \ Set X = |A|
  TAX
 
- CPX Q                  \ If |A| < q, jump to mlq9 (with C = 1 otherwise, for
- BCC mlq9               \ the SBC below)
+ SEC                    \ (C set for the SBC below)
 
 .mlq2
 
- LDA QSL+1,X            \ (patched: QSL + q) Set (A P) = QS(|A| + q)
-.mlq3                   \                                - QS(|A| - q)
- SBC QSL-1,X            \ (patched: QSL - q)              = |A| * q
+ LDA SQTL+64,X          \ (patched: SQTL + 64 + q) Set (A P) = QS(|A| + q)
+.mlq3                   \                                    - QS(||A| - q|)
+ SBC SQTL+64,X          \ (patched: SQTL + 64 - q)          = |A| * q
  STA P
 .mlq4
- LDA QSH+1,X            \ (patched: QSH + q)
+ LDA SQTH+64,X          \ (patched: SQTH + 64 + q)
 .mlq5
- SBC QSH-1,X            \ (patched: QSH - q)
+ SBC SQTH+64,X          \ (patched: SQTH + 64 - q)
 
  CLC                    \ C clear, as MLU3 leaves it
 
@@ -15111,19 +15158,18 @@ ENDIF
  AND #%01111111         \ Set X = |A|
  TAX
 
- CPX Q                  \ If |A| < q, jump to mlr9 (with C = 1 otherwise, for
- BCC mlr9               \ the SBC below)
+ SEC                    \ (C set for the SBC below)
 
 .mlr2
 
- LDA QSL+1,X            \ (patched: QSL + q) Set (A P) = QS(|A| + q)
-.mlr3                   \                                - QS(|A| - q)
- SBC QSL-1,X            \ (patched: QSL - q)              = |A| * q
+ LDA SQTL+64,X          \ (patched: SQTL + 64 + q) Set (A P) = QS(|A| + q)
+.mlr3                   \                                    - QS(||A| - q|)
+ SBC SQTL+64,X          \ (patched: SQTL + 64 - q)          = |A| * q
  STA P
 .mlr4
- LDA QSH+1,X            \ (patched: QSH + q)
+ LDA SQTH+64,X          \ (patched: SQTH + 64 + q)
 .mlr5
- SBC QSH-1,X            \ (patched: QSH - q)
+ SBC SQTH+64,X          \ (patched: SQTH + 64 - q)
 
  CLC                    \ C clear, as MLU3 leaves it
 
@@ -15141,6 +15187,8 @@ ENDIF
  TXA                    \ And then we do the high bytes:
  ADC X1                 \
  STA XX+1               \   XX(1 0) = XX(1 0) + (x_hi 0)
+
+.stl_dvj                \ (Port: stl_dvc rejoins here)
                         \
                         \ so we get our result:
                         \
@@ -15191,19 +15239,18 @@ ENDIF
 
 .mla1
 
- CPX #0                 \ (patched: b) If |A| < b, jump to mlar
- BCC mlar               \ (C = 1 otherwise, for the SBC below)
+ SEC                    \ (C set for the SBC below; Port: no test of |A| < b,
+                        \ which the offset table SQTL/SQTH covers)
 
 .mla2
-
- LDA QSL,X              \ (patched: QSL + b) Set (A P) = QS(|A| + b)
-.mla3                   \                                - QS(|A| - b)
- SBC QSL,X              \ (patched: QSL - b)              = |A| * b
+ LDA SQTL+64,X          \ (patched: SQTL + 64 + b) Set (A P) = QS(|A| + b)
+.mla3                   \                                 - QS(||A| - b|)
+ SBC SQTL+64,X          \ (patched: SQTL + 64 - b)       = |A| * b
  STA P
 .mla4
- LDA QSH,X              \ (patched: QSH + b)
+ LDA SQTH+64,X          \ (patched: SQTH + 64 + b)
 .mla5
- SBC QSH,X              \ (patched: QSH - b)
+ SBC SQTH+64,X          \ (patched: SQTH + 64 - b)
 
  BIT T                  \ If the argument is negative, give A its sign at mln
  BMI mln                \ and do the general ADD from mla6
@@ -15233,12 +15280,6 @@ ENDIF
  STA P                  \ (A = 0 is positive)
  BRA mlp
 
-.mlar
-
- LDA T                  \ |A| < b: call MULTS with X = ALP1 as before, then
- LDX ALP1               \ ADD
- JSR MULTS
- BRA mla6
 
 .mlsk
 
@@ -15271,10 +15312,6 @@ ENDIF
  STA T                  \ MLSA's path: its STA T, then the rest
  BRA mla0
 
-.mlr9
-
- JSR mlqr               \ The second MLU3 with |A| < q (rare), the same
- JMP mlrj
 
 .mln
 
@@ -15350,19 +15387,18 @@ ENDIF
 
 .mlc1
 
- CPX #0                 \ (patched: b) If |A| < b, jump to mlcr
- BCC mlcr
+ SEC                    \ (C set for the SBC below; Port: no test of |A| < b,
+                        \ which the offset table SQTL/SQTH covers)
 
 .mlc2
-
- LDA QSL,X              \ (patched: QSL + b) Set (A P) = |A| * b, as MLSA
-.mlc3
- SBC QSL,X              \ (patched: QSL - b)
+ LDA SQTL+64,X          \ (patched: SQTL + 64 + b) Set (A P) = QS(|A| + b)
+.mlc3                   \                                 - QS(||A| - b|)
+ SBC SQTL+64,X          \ (patched: SQTL + 64 - b)       = |A| * b
  STA P
 .mlc4
- LDA QSH,X              \ (patched: QSH + b)
+ LDA SQTH+64,X          \ (patched: SQTH + 64 + b)
 .mlc5
- SBC QSH,X              \ (patched: QSH - b)
+ SBC SQTH+64,X          \ (patched: SQTH + 64 - b)
 
  BIT T                  \ If the argument is negative, give A its sign at mlcn
  BMI mlcn               \ and do the general ADD from mlc6
@@ -15386,12 +15422,6 @@ ENDIF
  STA P
  BRA mlcp
 
-.mlcr
-
- LDA T                  \ |A| < b: call MULTS with X = ALP1, then ADD
- LDX ALP1
- JSR MULTS
- BRA mlc6
 
 .mlsk2
 
@@ -15474,19 +15504,18 @@ ENDIF
 
 .mlb1
 
- CPX #0                 \ (patched: b) If |A| < b, jump to mlbr
- BCC mlbr               \ (C = 1 otherwise, for the SBC below)
+ SEC                    \ (C set for the SBC below; Port: no test of |A| < b,
+                        \ which the offset table SQTL/SQTH covers)
 
 .mlb2
-
- LDA QSL,X              \ (patched: QSL + b) Set (A P) = QS(|A| + b)
-.mlb3                   \                                - QS(|A| - b)
- SBC QSL,X              \ (patched: QSL - b)              = |A| * b
+ LDA SQTL+64,X          \ (patched: SQTL + 64 + b) Set (A P) = QS(|A| + b)
+.mlb3                   \                                 - QS(||A| - b|)
+ SBC SQTL+64,X          \ (patched: SQTL + 64 - b)       = |A| * b
  STA P
 .mlb4
- LDA QSH,X              \ (patched: QSH + b)
+ LDA SQTH+64,X          \ (patched: SQTH + 64 + b)
 .mlb5
- SBC QSH,X              \ (patched: QSH - b)
+ SBC SQTH+64,X          \ (patched: SQTH + 64 - b)
 
  BIT T                  \ Give A the sign of the argument, as MULTS does
  BPL mlb6
@@ -15607,12 +15636,6 @@ ENDIF
  STA P                  \ and rejoin with A = 0
  BRA mlb6
 
-.mlbr
-
- LDA T                  \ MLSB with |A| < b: call MULTS with X = BET1 as
- LDX BET1               \ before and rejoin
- JSR MULTS
- BRA mlb6
 
 .mlbk
 
@@ -15809,36 +15832,8 @@ ENDIF
  BRA STC1               \ Jump up to STC1 to draw this new particle (A need not
                         \ be set to y_hi: PIXEL2 starts by loading X1 into A)
 
-.mlqr
-
-                        \ Port: MLU3 with |A| < q (rare), called from mlq9 and
-                        \ mlr9 with C = 0 and A = X = |A|: join MU11 past its
-                        \ set-up, with the registers and P it would have there
-                        \ (T = Q - 1 is not needed past that point, and is dead
-                        \ here: MLSA rewrites it before any read), and return
-                        \ from MU11
-
- STY mu7+1              \ Keep Y, as MU11 does
- STA P                  \ P = |A|, as MLU3 sets it
-
- ADC Q                  \ Set X = |A| + q, with C set if it is 256 or more, as
- TAX                    \ MU11 does with ADC T
-
- BCS mlqh               \ If |A| + q >= 256, join MU11 at mu5
-
- LDA Q                  \ Set A = q - |A| = |P - X| (C = 1 after, as q > |A|),
- SEC                    \ as MU11 computes it before mu4, and join MU11 at mu4
- SBC P
- JMP mu4
-
-.mlqh
-
- JMP mu5                \ Join MU11 at mu5 with C = 1, P = |A|, Q = q and
-                        \ X = |A| + q - 256, as MU11 arrives there
-
  ASSERT QSH = QSL + 512 AND LO(QSL) = 0
 
- ASSERT mla1 - MLSA = mlb1 - MLSB AND mla1 - MLSA = mlc1 - MLS2A
  ASSERT mla2 - MLSA = mlb2 - MLSB AND mla2 - MLSA = mlc2 - MLS2A
  ASSERT mla3 - MLSA = mlb3 - MLSB AND mla3 - MLSA = mlc3 - MLS2A
  ASSERT mla4 - MLSA = mlb4 - MLSB AND mla4 - MLSA = mlc4 - MLS2A
@@ -15886,6 +15881,60 @@ ENDIF
 \             of its own, so that the hot pass's flow can place it apart)
 \
 \ ******************************************************************************
+
+.stl_dvc
+
+                        \ Port: STL1 from stl_dvr to stl_dvj for stl_dvs (DELTA
+                        \ >= z_hi, rare), whose q may be 64 or more, beyond the
+                        \ offset table: the same, with each MLU3 by MU11
+                        \ (stl_mq)
+
+ ORA #1                 \ Q = q, as stl_dvr
+ STA Q
+
+ LDA SZL,Y              \ (z_hi z_lo) = (z_hi z_lo) - DELT4(1 0), with the C
+ SBC DELT4              \ that came here, as stl_dvr
+ STA SZL,Y
+ LDA SZ,Y
+ SBC DELT4+1
+ STA SZ,Y
+
+ LDA SY,Y               \ Y1 = y_hi, (A P) = |y_hi| * Q, C clear
+ STA Y1
+ AND #%01111111
+ JSR stl_mq
+
+ TAX                    \ (S R) = YY(1 0) = (A P) + y, as mlqj
+ LDA P
+ ADC SYL,Y
+ STA R
+ TXA
+ ADC Y1
+ STA S
+
+ LDA SX,Y               \ X1 = x_hi, (A P) = |x_hi| * Q, C clear
+ STA X1
+ AND #%01111111
+ JSR stl_mq
+
+ TAX                    \ XX(1 0) = (A P) + x, as mlrj
+ LDA P
+ ADC SXL,Y
+ STA XX
+ TXA
+ ADC X1
+ STA XX+1
+
+ JMP stl_dvj
+
+.stl_mq
+
+ STA P                  \ (A P) = |A| * q (P = |A|, T = q - 1; q >= 1) by
+ LDX Q                  \ MU11, which keeps Y and returns with C clear
+ DEX
+ STX T
+ LDA P
+ JMP MU11
 
 .stqpat
 

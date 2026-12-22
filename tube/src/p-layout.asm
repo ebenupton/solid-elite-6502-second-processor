@@ -78,17 +78,22 @@ PRINT "Parasite: data end at &", ~P%
                                         \ here moves nothing before it, p_keyq)
 .PRES_CODE_END
 
-\ STL1's divide cache (elite-source.asm, the Master port's 155f0b4): the tags
-\ STLZT and the values STLZV, by z_hi, a page each (an index never crosses a
-\ page), which STARS1 reads and writes in the space view and BEGIN empties
-\ (tags 0), resident, as nothing else uses them in between. Until BEGIN
-\ first empties it, the cache's pages hold the boot's last code (the
+\ STL1's offset quarter squares, SQTL and SQTH (the Master port's S1, d88bef8:
+\ QS(|i - 64|), a page each, which STL1's in-line multiplies read in the
+\ space view), in the two pages that were STL1's divide cache (the Master
+\ port's 155f0b4, the tags STLZT and the values STLZV: the parasite no longer
+\ has it, STL1 dividing every time, as S1 gains more than the cache did).
+\ They are made, not loaded (t_evict, tube/src/p-ovl.asm, from QSL and QSH),
+\ by BEGIN and by STARS1 whenever overlay T was loaded over them. Until BEGIN
+\ first makes them, the pages hold the boot's last code (the
 \ "Area: cache" passes): F_INIT's resident part, f_init1, which loads
 \ overlay S over the boot's staging, and R_INIT, which it calls; S% runs
 \ BEGIN before the first STARS1, and nothing calls them again
  ORG (P% + 255) AND &FF00
 .STLZT
 STLZV = STLZT + 256
+SQTL = STLZT            \ (QS(|i - 64|): low bytes)
+SQTH = STLZT + 256      \ (high bytes)
 .PCACHE_START
  INCLUDE "build/gfx-finit-cache.asm"    \ (f_init1)
  INCLUDE "build/p-rast-cache.asm"       \ (R_INIT)
