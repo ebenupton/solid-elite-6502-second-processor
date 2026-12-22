@@ -9,7 +9,9 @@ vertices). The hues the shared list does not give are in a table a type,
 FC_HUE24, FC_HUE26 and FC_HUE15 (a byte a face, in the list's order), which
 f_ship patches its hue fetch to read for those types (gfx-frame.asm, IF
 _TPART = 1). The hermit's detail list, the asteroid's again, is shared too;
-the pirates' detail lists keep their own colours. Run by tube/build.sh."""
+the pirates' detail lists keep their own colours. And every empty detail
+list (two zero bytes) is the first one's (the CPC plan's M8). Run by
+tube/build.sh."""
 import re, sys
 
 PAIRS = ((24, 11), (26, 12), (15, 7))
@@ -46,6 +48,18 @@ i15, j15 = block('FC_S15_D')
 i7, j7 = block('FC_S7_D')
 assert [l.split('\\')[0] for l in L[i15 + 1:j15]] == [l.split('\\')[0] for l in L[i7 + 1:j7]]
 drop.update(range(i15, j15))
+# M8: every empty detail list (no fins, no details: two zero bytes) is the
+# first one's
+empty = []
+for k, l in enumerate(L):
+    m = re.match(r'^\.(FC_S\d+_D)$', l)
+    if m and k not in drop:
+        i, j = block(m.group(1))
+        if [x.split('\\')[0].strip() for x in L[i + 1:j]] == ['EQUB 0', 'EQUB 0']:
+            empty.append(m.group(1))
+for n in empty[1:]:
+    i, j = block(n)
+    drop.update(range(i, j))
 R = []
 for k, l in enumerate(L):
     if k in drop:
@@ -53,6 +67,8 @@ for k, l in enumerate(L):
     for t, o in PAIRS:
         l = re.sub(r'^ EQUW FC_S%d_F(\s)' % t, r' EQUW FC_S%d_F\1' % o, l)
     l = re.sub(r'^ EQUW FC_S15_D(\s)', r' EQUW FC_S7_D\1', l)
+    for n in empty[1:]:
+        l = re.sub(r'^ EQUW %s(\s)' % n, r' EQUW %s\1' % empty[0], l)
     R.append(l)
 R[0] = '\\ build/gfx-faces-t.asm -- the parasite\'s gfx-faces.asm, by tube/tools/facesx.py; do not edit.'
 R.append('\\ the hue ramps of the shared face lists, a byte a face (tube/tools/facesx.py)')
@@ -60,4 +76,4 @@ for t, h in tabs:
     R.append('.FC_HUE%d' % t)
     R.append(' EQUB ' + ', '.join(str(x) for x in h))
 open(out, 'w', encoding='latin-1').write('\n'.join(R) + '\n')
-print('facesx: %d lines of lists shared' % len(drop))
+print('facesx: %d lines of lists shared, %d empty detail lists as one' % (len(drop), len(empty)))
