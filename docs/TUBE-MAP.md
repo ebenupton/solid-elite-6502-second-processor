@@ -185,6 +185,24 @@ straight to S%, whose BEGIN empties the cache.
 The first load of S also covers &F800-&FAE7, the client OS's first pages,
 which the game never uses again.
 
+**Since the Master port's back-port series** (branch `cpc-backport`, docs/BACKPORT_LOG.md), the map above
+differs in these places:
+
+* The shared workspace ends at &16FA and the resident code starts at &16FB (CODE%): F_RP holds the ship
+  records' fields 0-17 only (&1604); fields 18-22 (F_RPB, &073A) and 23-28 (F_RPC, &0833) are the frame's
+  scratch, in the ball line heaps' tails after f_zsv and F_SR, as they have F_SR's lifetime.
+* LSO (&087E-&093D in WP, the original's sun line heap, which nothing on the parasite uses) holds resident
+  code: the dashboard's DIALS, DOT and pdot_s/pdot_l, MSBAR, ECBLB2, ECBLB and SPBLB (p-dash.asm's "Area: lso"
+  blocks), assembled there, kept in overlay D's image (PLSO_IMG) and copied into place by COLD, once, after S%.
+* The resident code runs to &ADF2 (the frame layer from &7B0C; the parasite's face lists are
+  build/gfx-faces-t.asm, made by tube/tools/facesx.py, with the pirates' and the hermit's lists their
+  originals' and one empty detail list); 13 bytes free before &AE00.
+* &AE00-&AFFF: STL1's offset quarter squares SQTL and SQTH (QS(|i - 64|), the Master port's S1), made by
+  t_evict from QSL and QSH (at BEGIN, and at STARS1 after overlay T has been in), or overlay T's image. The
+  divide cache is gone (STL1 divides every time).
+* The aligned tables at &B000-&B6FF (log, logL, alogh, QSL at &B300, QSH at &B500), and the overlay region
+  at &B700-&FAFF (68 pages): overlay S to &FA9C (99 free), overlay D to &E19A.
+
 ### The memory account
 
 Every byte of the parasite, before the Electron port's findings came to

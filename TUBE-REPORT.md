@@ -8,6 +8,62 @@ first).
 Maps and protocol: `docs/TUBE-MAP.md`; the plan with what happened:
 `docs/TUBE-PLAN.md` section 7.
 
+## The Master port's back-port of the CPC port's findings (branch `cpc-backport`, 2026-12-22)
+
+The Master port took the CPC port's findings in about fifty commits (its
+`cpc-backport`, ac16ec3 to dda87f5: 120,599 to 110,240 cycles a flight
+iteration, 8.6%). They come here in the Master's order, each merged into
+master/src as it is (the in-tree Master port's disc is the Master port's
+at every step: byte-identical with dda87f5's at the tip), and each decided
+for the Tube on its own: whose code it is (the parasite's, the hosts' or
+neither's), and whether the parasite has the room. docs/BACKPORT_LOG.md
+has every commit, its figure and its bytes.
+
+**What the parasite runs.** The game logic's changes (G7, S7, G3, G9,
+G10, G13, G14, G2, G6, G8, F3) and the stardust's (S4, S3, S1, S2), the
+frame layer's (F1, F5, F2) and the planet's (C9, C10, C2), with the dead
+code out (M1, M2, M4, M5, M6, M7) and B1's fix. G1 is the hosts' DIALS as
+the Master's; on the parasite DIALS now sends its 14 inputs in line (314
+cycles an iteration). S1's offset quarter squares take the two pages of
+STL1's divide cache, which goes (STL1 divides every time; t_evict makes the
+tables again after overlay T has been in): net 202 cycles. Left out: C1
+(387 bytes of S), G4 (318 resident), S11 (48), which there is no room for,
+S8 (0.12 cycles a byte), G5 (the Tube's SCAN is split between the two
+processors), and the hosts' or the Master's own (S6, G18, D1-D5, M3, X1-X6).
+
+**The room.** The space view had 1 resident byte and 116 of S. Freed
+without a cost in flight: LSO, the original's sun line heap, unused on the
+parasite, holds 192 bytes of the dashboard's parasite halves (copied there
+from overlay D by COLD); F_RP's last eleven arrays go to the ball line
+heaps' tails as frame scratch (CODE% &177F to &16FB); the pirates' and the
+hermit's face lists are their originals' with a hue table each (the CPC
+plan's M9, about 18 cycles a ship) and the empty detail lists one (M8);
+F3 frees 140. The resident code then ends below a page boundary, so the
+aligned tables and the overlay region start a page lower (&B700) and S
+gains the page. At the tip: 13 resident bytes and 99 of S free.
+
+**The measure.** The parasite's own work a flight iteration of the gate
+pilot's run (tube/tools/twork.mjs, the Master host, a 4 MHz parasite),
+waits and interrupts apart, over the first 2,500 iterations: 147,198.7 at
+77a37b3, 143,390.7 at the tip, 3,808.0 saved (2.6%).
+Over all 10,000 iterations (the planet's approach and the sun included):
+123,836.2 at 77a37b3, 118,369.9 at the tip: 5,466.3 saved (4.4%), at
+23.88 iterations a second with the Master host (23.84).
+
+**The gate** (tgate.sh, both hosts, on the tip): PASS. The in-tree Master port
+byte-identical with the Master port's dda87f5 disc; on both hosts the
+lockstep against SNG47 (16,002 iterations, 0 findings), the internal
+co-processor (Master), the storage (100 pages, 0 differ), pixels (15,327
+matched, 0 mismatched) and dashboard (4,968 matched, 0 mismatched),
+saves, crash, station, dockings, overlays (none within the space view),
+the sun's parking, dead registers (MCOMPARE PASS) and the reference's
+proofs. The baseline's gate (77a37b3) ran its Master-host half to the same
+results first, to prove the harness. Flight iterations 1000-1400: 23.45 a
+second with the Master host (85,270 cycles an iteration; 23.35 and 85,657
+at 77a37b3) and 20.71 with the Model B host (96,592; 20.45 and 97,789).
+The parasite's work over the gate pilot's 10,000 iterations with the
+Model B host (3 MHz): 116,367.2 cycles a flight iteration, 22.78 it/s.
+
 ## No stars, sun or flare through the station from inside it (branch `tubediscs`, 2026-11-25)
 
 The Master port's change (its renderer.md, "Inside the station"; the
