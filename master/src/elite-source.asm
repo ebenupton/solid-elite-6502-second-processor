@@ -61,7 +61,7 @@ ELIF _TPART = 2
  CODE% = &1EDC          \ Port (Tube): the host's main code (tube/src/h-layout.asm),
                         \ the renderer's shared workspace below it (gfx-ws.asm)
 ELSE
- CODE% = &1F4E
+ CODE% = &1F46
                         \ The address where the code will be run (Port: the
                         \ renderer's shared workspace is below it, elite-gfx.asm,
                         \ docs/MASTER-MAP.md; the glue area, elite-glue.asm,
@@ -3124,6 +3124,11 @@ IF _HOSTB = 0          \ (Tube, Model B host: its own IRQ, tube/src/hb-res.asm)
 IF _TDUMB AND _TPART = 2   \ Tube: the Tube's Master host decides a pending flip
  JSR H_SPLIT            \ here, at the panel's top, and frees the old front
 ENDIF                     \ buffer (gfx-lowhooks.asm)
+IF _TUBE = FALSE          \ (the Tube's hosts: JSTK and BSTK are the parasite's)
+ LDA JSTK               \ Port: if neither the joystick nor the Bitstik is
+ ORA BSTK               \ configured, nothing reads JOPOS (DOKEY and M% test
+ BEQ jvec               \ JSTK and BSTK first), so skip reading the ADC
+ENDIF
 
 IF _COMPACT
 
