@@ -33640,6 +33640,8 @@ ENDIF
 
 .SPS2
 
+IF _TPART = 1           \ Port (Tube): the parasite keeps DVID4 here until the
+                        \ grind finds room for SPST (64 bytes)
  ASL A                  \ Set X = |A| * 2, and set the C flag to the sign bit of
  TAX                    \ A
 
@@ -33659,6 +33661,27 @@ ENDIF
                         \     = |argument A| / 10
 
  LDX P                  \ Set X to the result
+
+ELSE
+
+                        \ Port: |A| / 10 from a table of i DIV 5 (SPST) by
+                        \ i = |A| DIV 2, rather than by DVID4 with Q = 20 (the
+                        \ same quotient for every |A| < 128); DVID4's P, Q, R
+                        \ and widget are not left (COMPAS and the main loop
+                        \ write them before reading them, and Q is set where
+                        \ the altitude reads it)
+
+ TAY                    \ Keep the argument in Y for its sign
+
+ AND #%01111111         \ Set X = |A| / 10 = SPST(|A| DIV 2)
+ LSR A
+ TAX
+ LDA SPST,X
+ TAX
+
+ CLC                    \ Return with the C flag clear
+
+ENDIF
 
  TYA                    \ If the sign of the original argument A is negative,
  BMI LL163              \ jump to LL163 to flip the sign of the result
