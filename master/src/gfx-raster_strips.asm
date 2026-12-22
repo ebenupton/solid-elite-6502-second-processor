@@ -95,8 +95,7 @@
   DEC A
   TAY
   LDX r_ol
-  LDA #0
-  JSR rs_put
+  JSR rs_putk             \ (black)
   BRA e0
 .l0
   LDA r_ol
@@ -222,7 +221,6 @@
   LDY r_oe
   DEY
   TAX
-  LDA #0
-  JSR rs_put
+  JSR rs_putk             \ (black)
 .x
 }
