@@ -111,6 +111,9 @@
 \ pf_note: the records just made, noted (pf_ph bit 7: there are some).
 
 .pfo0
+IF _TPART <> 1
+ STZ pf_kept            \ (made, not kept: PC_ROWS builds its rows in full)
+ENDIF
  CLC
  RTS
 .pf_hold
@@ -189,6 +192,10 @@
  STA PC_N
  LDA pf_hinv
  STA pc_inv
+IF _TPART <> 1
+ LDA #&80               \ (kept: PC_ROWS may move its last rows, pc_mv)
+ STA pf_kept
+ENDIF
  SEC
  RTS
 
@@ -214,6 +221,9 @@
  RTS
 
 .pf_note
+IF _TPART <> 1
+ INC pf_ver             \ (new records: PC_ROWS' last rows are not theirs)
+ENDIF
  LDA #&80
  STA pf_ph
  LDA pf_r
@@ -455,6 +465,10 @@
 .pf_dx  EQUW 0          \ the centre's move
 .pf_dy  EQUW 0
 .pf_k   EQUB 0
+IF _TPART <> 1
+.pf_ver EQUB 0          \ the records' version: pf_note adds 1 (pc_mv)
+.pf_kept EQUB 0         \ bit 7: this call's records are the last ones kept
+ENDIF
 .pft_f EQUB 0           \ pf_tilt's
 .pft_x EQUB 0
 .pft_y EQUB 0
