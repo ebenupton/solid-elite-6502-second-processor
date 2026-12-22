@@ -1002,6 +1002,10 @@ def stub_none(lines, bl):
 #                                    the quarter squares' place)
 #   \       Area: tail              (the parasite's resident code's end: code
 #                                    added there moves nothing resident)
+#   \       Area: lso               (the parasite's 200 bytes at LSO, the
+#                                    original's sun line heap, which nothing
+#                                    uses: copied there from overlay D by
+#                                    COLD, p-layout.asm)
 #   \       Area: ovl S, state      (overlay S's state, first in S: p-rast.asm)
 #   \       Area: ovl S, first      (overlay S's page aligned tables, first in
 #                                    its code, at its state's end, a page)
@@ -1028,7 +1032,7 @@ FRAMEPASS = ("src/gfx-frame.asm", "src/gfx-frame_cold.asm", "src/gfx-raster.asm"
              "tsrc/p-probe.asm", "tsrc/p-lost.asm")
 FPASS = {"frame": "frame", "ovl S": "ovls", "kernel": "kernel", "kernel, aligned": "kalign", "ovl D": "ovld",
          "page FE": "fe", "page FF": "ff", "boot": "boot", "load": "load", "tail": "tail",
-         "cache": "cache", "ovl S, state": "ovlst", "ovl S, first": "ovlsf"}
+         "cache": "cache", "ovl S, state": "ovlst", "ovl S, first": "ovlsf", "lso": "lso"}
 
 
 def frame_passes(path, errors):

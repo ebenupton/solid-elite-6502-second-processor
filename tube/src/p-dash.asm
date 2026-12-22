@@ -9,6 +9,8 @@
 \
 \ ******************************************************************************
 
+\       Area: lso
+
 \ DIALS: the indicators' values to the host (C_PDIALS), which draws them as the
 \ Master port's DIALS; then the compass (COMPAS, whose dot is DOT's below).
 \ The values in line (h_pdials receives them in this order), each a load and
@@ -85,6 +87,8 @@
 .pdo1
  LDA #%00001001
  RTS
+
+\       Area: frame
 
 \ SCAN: the ship on the scanner (as the Master port's SCAN, whose drawing,
 \ from SCAND, is the host's: C_PSCAN, dX1, Y1, Y2, TYPE)
@@ -243,6 +247,8 @@
 .lqx
  LDA #%00001001
  RTS
+
+\       Area: lso
 
 \ MSBAR: missile indicator X (1-4) in colour Y (C_PMSBAR); returns as the
 \ Master port's: X kept, Y = 0, T = X * 16, A = %00001001, C clear

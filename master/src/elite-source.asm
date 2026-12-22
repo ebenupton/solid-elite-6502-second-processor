@@ -51780,6 +51780,17 @@ ENDIF
 
 .COLD
 
+IF _TPART = 1           \ Port (the Tube's parasite): the resident code that
+                        \ lives at LSO, the original's sun line heap, copied
+ LDX #PLSO_END-PLSO_START  \ there from overlay D's image (tube/src/p-layout.asm)
+.cold1
+ LDA PLSO_IMG-1,X
+ STA LSO-1,X
+ DEX
+ BNE cold1
+
+ENDIF
+
 IF _TUBE = 0            \ Port (Tube): no vectors on the parasite (no client OS
                         \ after the boot: a disc error comes back as data and
                         \ p_oscli jumps to NEWBRK, tube/src/p-io.asm)

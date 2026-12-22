@@ -139,6 +139,22 @@ STLZV = STLZT + 256
  INCLUDE "build/gfx-frame-ovld.asm"
  INCLUDE "build/gfx-frame_cold-ovld.asm"
  INCLUDE "build/gfx-hangar-ovld.asm"
+
+\ The blocks tagged "Area: lso": resident code at LSO, the original's sun line
+\ heap in WP (200 bytes), which nothing on the parasite uses (the sun's rows
+\ are the frame layer's, FLFLLS no longer fills it, and the space station's
+\ line heap there, NWSPS's, is written only by an explosion, which a station
+\ never has). Assembled at LSO, kept here in overlay D's image, and copied
+\ into place by COLD (elite-source.asm), once, as the game starts
+.PLSO_IMG
+ CLEAR LSO, LSO + 200       \ (WP's SKIPs: nothing assembled there)
+ ORG LSO
+.PLSO_START
+ INCLUDE "build/p-dash-lso.asm"         \ (the dashboard's DIALS, DOT, MSBAR and the bulbs)
+.PLSO_END
+ ASSERT PLSO_END <= LSO + 200
+ COPYBLOCK PLSO_START, PLSO_END, PLSO_IMG
+ ORG PLSO_IMG + PLSO_END - PLSO_START
 .COLD_END%
 .OVL_D_END
 
