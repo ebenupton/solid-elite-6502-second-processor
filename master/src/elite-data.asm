@@ -5085,6 +5085,31 @@ ENDMACRO
 
 \ ******************************************************************************
 \
+\       Name: SQRTT
+\       Type: Variable
+\   Category: Maths (Arithmetic)
+\    Summary: Port: square roots for NORM: SQRT(256 * (64 + i)) rounded down
+\
+\ ------------------------------------------------------------------------------
+\
+\ Port: NORM's root (nrsq) looks up SQRT(256 * R) for R = 64 to 255 here
+\
+\ ******************************************************************************
+
+IF _TPART <> 1           \ (Tube: not on the parasite yet, as nrsq)
+
+.SQRTT
+
+ FOR I%, 64, 255
+
+  EQUB INT(SQR(256 * I%) + 0.00001)
+
+ NEXT
+
+ENDIF
+
+\ ******************************************************************************
+\
 \ ELITE EXTENDED TEXT TOKEN FILE
 \
 \ ******************************************************************************
