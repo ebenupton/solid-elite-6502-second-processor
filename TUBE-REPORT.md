@@ -64,6 +64,27 @@ at 77a37b3) and 20.71 with the Model B host (96,592; 20.45 and 97,789).
 The parasite's work over the gate pilot's 10,000 iterations with the
 Model B host (3 MHz): 116,367.2 cycles a flight iteration, 22.78 it/s.
 
+**The soak** (Commander Claude, 22-23 Dec; docs/BACKPORT_LOG.md, "The
+soak"): elite-agent against SNG47 with the Tube in lockstep, 24 sessions
+(12 a host), 591,806 iterations compared, 749 game minutes, every
+elite-agent mode but nosave, all eight galaxies, deaths, pods, bombs,
+galactic jumps, dockings, scooping, the disc menu and its errors, two loaded
+careers. One finding, the back-port's: G14's store of a hit ship's energy
+had become the target of MA14+2, so a laser hit on the station wrote 2 as
+its energy (and one on a Constrictor or Cougar, by a laser other than
+military, the laser power). The Master port's own bug (b5b955c), fixed there
+the same night (d47cbcf) and merged here (db2b93f): the repro and the
+session clean on both hosts, and the full gate (build_bp/tgate_d.sh with
+MAXJ=1, against the Master port's d47cbcf disc) passes on both hosts:
+lockstep 16,002 and TUBEINT 602 clean, storage 100 pages 0 differ, pixels
+15,327 and dashboard 4,968 matched 0 mismatched, saves, crash, station,
+docking, overlays (none within the space view), the sun's parking, dead
+registers and the reference proofs; flight 1000-1400 23.45 it/s (Master
+host) and 20.71 (Model B host), as before. Pixels over three soak sessions
+(4,000 iterations each, both hosts): 0 mismatched. The frozen scenes
+(tbench.mjs) on e9f592e against 77a37b3: the parasite's work 0.3 to 2.2%
+less in every scene (README's table).
+
 ## No stars, sun or flare through the station from inside it (branch `tubediscs`, 2026-11-25)
 
 The Master port's change (its renderer.md, "Inside the station"; the

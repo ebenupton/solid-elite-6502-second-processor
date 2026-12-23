@@ -212,11 +212,14 @@ again (most in under a minute; `msbar-carry` takes about five). The headers of
 `compass-stray-dot` and `look1-death` name a build from before both fixes, so they replay
 the bugs without `--cand` (while that build is left alone). `msbar-carry` and
 `ttx66-shadow-crash` were recorded on full-master's 3db0b1c^, so they need `--cand`.
-The three `tube-*` repros are the Tube soak's (TUBE=Master or TUBE=B, with `--cand
+Three `tube-*` repros are the first Tube soak's (TUBE=Master or TUBE=B, with `--cand
 tube/build/elite-tube.ssd` and `--csyms tube/build/psyms.txt`):
 `tube-oscli-lowercase-save` (a save command starting "s"), `tube-badcommand-hostcrash`
 (an unrecognised command, which crashed the Master host) and `tube-delt-savosc`
 (SNG47's DELT bug undone by a load of overlay D). They replay clean on both hosts.
+`tube-ma14-station-energy` is the back-port's soak's (soak-cur-gear-s907, TUBE=Master, cut after
+iteration 14,098): a laser hit on the station wrote 2 as its energy (G14's store at MA14+2), on
+e9f592e and the Master port at dda87f5; clean from db2b93f on, on both hosts (about five minutes).
 
 Two regression tests call routines directly in both machines, docked:
 `test-chpr-overflow.mjs` (CHPR's screen clear with the text off the bottom and for code 11)

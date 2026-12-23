@@ -94,6 +94,7 @@ code, overlay S, overlay D), + freed, - spent.
 | ea84b50 | G5 | dda87f5 | SCAN's deferred erase | Master only (the Tube's SCAN is split) | 143,984.1 -> 143,985.5 | -1.4 | 124 | 0 |
 | 620f5f4 | C2 | 192f29d | PC_ROWS: one pass over the thresholds | applied on the parasite | 143,985.5 -> 143,517.5 | 468.0 | 562 | S -82 |
 | fcf680f | F2 | 0eba103 | f_text2's fast path for one unchanged row | applied on the parasite | 143,517.5 -> 143,390.7 | 126.8 | 150 | S -151 |
+| db2b93f | fix | d47cbcf | MA14: a hit on the station or a super-ship skips G14's stores (ma14k) | applied (a fix: the soak's finding, below) | not measured (two branch targets) | - | 0 | 0 |
 
 (group): M2, B1, M4, M3, M5, M6, M7 and Q were measured together: 147,198.7 -> 147,120.7 (78.0 saved).
 F2, G4, G6, C2 and G8 appear twice: merged first (the Tube's build unchanged), applied on the parasite later.
@@ -149,6 +150,41 @@ like: LL9's vertices' dot products in line (commit 23e8127, from the Electron po
 G4) at that worst case: a design decision, not taken here. (The ship edge lists, which nothing on the parasite
 reads, 2,596 bytes: leaving them out was set aside on the user's direction earlier, TUBE-REPORT.md, the dumbhost branch's third
 pass.)
+
+## The soak (Commander Claude, 22-23 December)
+
+elite-agent (`~/elite-agent` 4114559, agentd built by `master/tools/agentplay/build.sh`) played SNG47 while the Tube
+replayed every keyboard and joystick read in lockstep (`campaign.mjs --deadregs`, three sessions at a time, then one: `--plan
+soak`, `soak2` and `soak3` at `--scale 0.18`; soak2 and soak3 are new, the same kinds of play with elite-agent's
+other modes, other seeds and the commanders soak leaves out). 24 sessions, 12 with the Master host and 12 with the
+Model B host: 591,806 iterations compared (321,516 and 270,290), 749 game minutes, in elite-agent's modes curious,
+efficient, fair, keyboard, nomission and load (two careers loaded from earlier sessions' discs), from Jameson and
+six other commanders (one session, s907, played twice: below); all eight galaxies, both missions' briefings and
+debriefings (but DEBRIEF2), 51 deaths, 30 escape pods, 33 energy bombs, 112 missiles, 57 galactic hyperspace jumps,
+114 dockings, cargo and fuel scooped, and the disc menu 293 times with its error cases (65 filing-system errors,
+every one in both machines at the same read), the save files compared after every disc access. Before it, a short
+session on the unmodified 77a37b3 ran clean on both hosts and replayed clean (the set-up proved), and
+`tube/tools/tbadsave.mjs` passes on both hosts (9 bytes each).
+
+**One finding, caused by the back-port, fixed (db2b93f).** soak-cur-gear-s907 (Master host, equipped, curious)
+diverged at iteration 14,097: K% slot 1's energy, SNG47 240, the Tube 2, after the agent's laser hit the station.
+G14 (a16f469) put the store of the energy into the ship's block after MA14's STA INWK+35, and two branches still
+went to the original's MA14+2, now that store: a hit on the station wrote SST (2), and a hit on a Constrictor or
+Cougar by a laser other than military wrote the laser power. replay.mjs reproduces it on e9f592e and on the in-tree
+Master port at dda87f5 (the Master port's own bug, which its soak found the same night: its d47cbcf); 77a37b3
+replays clean. db2b93f merges d47cbcf (both branches to ma14k, past both stores; two branch offsets on the Tube);
+the cut log (`master/tools/agentplay/repro/tube-ma14-station-energy.jsonl`) replays clean on db2b93f on both hosts,
+the session played again on it from the start is clean to its end (23,314 iterations), and the full gate passes on
+both hosts (TUBE-REPORT.md). 8 of the sessions (205,317 iterations) ran on db2b93f, the rest on e9f592e.
+
+**Pre-existing, recorded.** soak2-key-gear-s971 (Model B host, keyboard) reports one observable: the roll marker not
+found on SNG47's dashboard (ref -1, the Tube's at 30) for 7 iterations from 1,605, just after a missile; it replays
+the same on 77a37b3, and the game state matches throughout. soak2-key-mission2-s967 ended as `hang-both` (both
+machines in DFS at the same read, the original's own behaviour with an empty drive).
+
+**Pixels.** fbreplay.mjs (the Master port at dda87f5) against tfbreplay.mjs over the first 4,000 iterations of three
+sessions (soak-cur-jameson-s901, soak-cur-deadly-s902, soak2-eff-jameson-s961), each on both hosts: 10,196 frames
+(10,197 with the Model B host) and 3,437 dashboards matched, 0 mismatched (1 to 5 sampling gaps a run).
 
 ## Tooling changed with the code
 

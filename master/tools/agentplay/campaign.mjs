@@ -2,7 +2,7 @@
 // A campaign: many agentplay sessions with varied seeds and play styles, run a few at a
 // time, then one table of what they covered and every finding, grouped.
 //
-// node master/tools/agentplay/campaign.mjs --out DIR [--jobs 3] [--plan default|soak|soakquick|sunslot|publish|quick]
+// node master/tools/agentplay/campaign.mjs --out DIR [--jobs 3] [--plan default|soak|soak2|soak3|soakquick|sunslot|publish|quick]
 //      [--only name,name] [--scale 1.0] [--summarise] [--workaround look1] [--cand disc --csyms syms]
 //      [--deadregs]
 // Each session runs as agentplay.mjs in DIR/<name>/; a session already finished there
@@ -180,6 +180,37 @@ const PLANS = {
         ["soak-cur-death-s909", 120, "--seed", "909", "--commander", "equipped", "--mode", "curious", "--chaos", "hurt*4,heat*2,sun*3,fuel*2,pod*2,disc", "--savediscs"],
         ["soak-load-s913", 150, "--seed", "913", "--mode", "load,curious", "--from", "soak-cur-jameson-s901", "--chaos", "disc*2,docked*2"],
         ["soak-load-s914", 120, "--seed", "914", "--mode", "load,curious", "--from", "soak-cur-galaxies-s916", "--chaos", "ghyp*6,ghypfill*3,scoophold*60,pod,bomb"],
+    ],
+    // the soak again with elite-agent's other modes and other seeds (the back-port's soak
+    // ran soak on one host and this on the other, at --scale 0.25): the same kinds of play,
+    // with the disc menu's every case (dcat1, dnameesc and dbad among them) and more deaths
+    soak2: [
+        ["soak2-eff-jameson-s961", 300, "--seed", "961", "--savediscs"],
+        ["soak2-fair-deadly-s962", 200, "--seed", "962", "--commander", "deadly", "--mode", "fair", "--chaos", "dock*6,missile*2,ecm,views*2", "--savediscs"],
+        ["soak2-key-orarra-s963", 180, "--seed", "963", "--commander", "orarra", "--mode", "keyboard", "--chaos", "missile*2,ecm,dock*4"],
+        ["soak2-eff-debrief1-s964", 90, "--seed", "964", "--commander", "debrief1", "--chaos", "dock*8,disc*2,dcat1,dnameesc,dbad*2,docked"],
+        ["soak2-nomis-galaxy3-s965", 180, "--seed", "965", "--commander", "galaxy3", "--mode", "nomission", "--chaos", "dock*8,views*2,charts*2,ghyp*4,ghypfill*2"],
+        ["soak2-fair-debrief2-s966", 90, "--seed", "966", "--commander", "debrief2", "--mode", "fair", "--chaos", "dock*8,disc,docked"],
+        ["soak2-key-mission2-s967", 180, "--seed", "967", "--commander", "mission2", "--mode", "keyboard", "--chaos", "ghyp*2,ghypfill,docked,disc,dnameesc,dcat1"],
+        ["soak2-eff-galaxies-s968", 200, "--seed", "968", "--commander", "equipped", "--chaos", "ghyp*12,ghypfill*6,dock,pod*2", "--savediscs"],
+        ["soak2-nosave-wanted-s969", 180, "--seed", "969", "--commander", "wanted", "--mode", "nosave", "--chaos", "missile*3,ecm*2,bomb,hurt*2,scoophold*60"],
+        ["soak2-fair-scoop-s970", 150, "--seed", "970", "--commander", "deadly", "--mode", "fair", "--chaos", "scoophold*100,scoopnow*40,missile*3,sun*6,sunpark*3,fuel*4"],
+        ["soak2-key-gear-s971", 180, "--seed", "971", "--commander", "equipped", "--mode", "keyboard", "--chaos", "ecm*3,bomb*2,pod*2,ghyp*3,ghypfill,missile*3,unarm,jump*3,dock*4,hyper,sun*2,fuel,scoop*60"],
+        ["soak2-eff-death-s972", 120, "--seed", "972", "--commander", "equipped", "--chaos", "hurt*6,heat*3,sun*3,fuel*2,pod*3,disc,dbad", "--savediscs"],
+        ["soak2-load-s973", 150, "--seed", "973", "--mode", "load,fair", "--from", "soak2-eff-jameson-s961", "--chaos", "disc*2,docked*2,dcat1,dnameesc"],
+        ["soak2-load-s974", 120, "--seed", "974", "--mode", "load", "--from", "soak2-eff-galaxies-s968", "--chaos", "ghyp*6,ghypfill*3,scoophold*60,pod,bomb"],
+    ],
+    // more of the back-port's soak (--scale 0.18, either host): the commanders, modes and
+    // chaos mixes soak and soak2 leave out
+    soak3: [
+        ["soak3-fair-equipped-s981", 180, "--seed", "981", "--commander", "equipped", "--mode", "fair", "--chaos", "all,docked,disc"],
+        ["soak3-key-deadly-s982", 180, "--seed", "982", "--commander", "deadly", "--mode", "keyboard", "--chaos", "missile*4,ecm*2,bomb*2,pod*2,views*3"],
+        ["soak3-nomis-trader-s983", 150, "--seed", "983", "--commander", "trader", "--mode", "nomission", "--chaos", "dock*6,jump*3,charts*2,docked"],
+        ["soak3-eff-rich-s984", 150, "--seed", "984", "--commander", "rich", "--chaos", "docked*2,disc*2,dsave*2,ddel*2,dcat"],
+        ["soak3-cur-diso-s985", 150, "--seed", "985", "--commander", "diso", "--mode", "curious", "--chaos", "sunpark*4,sun*3,dock*6"],
+        ["soak3-fair-wanted-s986", 150, "--seed", "986", "--commander", "wanted", "--mode", "fair", "--chaos", "hurt*4,heat*2,pod*2,ghyp*2"],
+        ["soak3-nosave-galaxy3-s987", 150, "--seed", "987", "--commander", "galaxy3", "--mode", "nosave", "--chaos", "ghyp*6,ghypfill*3,scoophold*60"],
+        ["soak3-key-debrief2-s988", 120, "--seed", "988", "--commander", "debrief2", "--mode", "keyboard", "--chaos", "dock*6,disc,dnameesc,docked"],
     ],
     // the soak's new kinds, briefly: the galactic hyperdrive refilled, the scoop and sun
     // pokes, the orarra commander, set factors, a load
