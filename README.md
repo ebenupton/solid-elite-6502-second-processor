@@ -54,19 +54,21 @@ The Master host keeps the Master port's screen (two buffers at `&4000`, one in s
 
 ## Speed
 
-Main-loop iterations per emulated second in seven frozen scenes (`tube/tools/tbench.mjs`, the Master port's benchmark of the same scenes): each scene's state is put in at the start of the main loop and run from a snapshot, with the random numbers put back, so the figures do not move with the game's play. The Master port's figures are for its current build (the back-port of the CPC port's findings, dda87f5); the Tube's are for the previous release (6ced3e5) and this build. The solid builds are capped at 25 frames a second.
+In the Master port's gate run (a deterministic pilot's launches, fights, station approaches and hyperspace jumps over 10,000 iterations, the game state the original's at every one), the Tube version runs at 23.88 flight iterations per emulated second with the Master host and 22.78 with the Model B host, against the original's 15.43 (SNG47 drawing wireframes on a BBC Master, with the Master port's six patches): 1.548 and 1.476 times its speed. The Master port itself runs at 18.14 on the same run. The parasite's own work, waits for the host left out, is 118,370 of its cycles a flight iteration with the Master host (a 4 MHz parasite).
 
-| Scene | Master port | Tube, Master host, previous | Tube, Master host, now | Tube, Model B host, previous | Tube, Model B host, now |
-|---|---:|---:|---:|---:|---:|
-| Flight | 13.69 | 20.89 | 23.71 | 15.67 | 18.02 |
-| Combat | 20.55 | 25.28 | 25.51 | 23.76 | 24.28 |
-| Beach ball | 12.40 | 19.97 | 23.36 | 15.30 | 17.98 |
-| Sun | 15.63 | 16.94 | 24.66 | 12.80 | 19.31 |
-| Docking | 6.73 | 12.39 | 14.09 | 9.40 | 11.20 |
-| Station's zone | 7.58 | 11.40 | 13.98 | 8.77 | 10.83 |
-| Rear view | 12.25 | 20.66 | 24.28 | 15.52 | 18.30 |
+Main-loop iterations per emulated second in seven frozen scenes (`tube/tools/tbench.mjs`; the original's and the Master port's figures are from the Master port's benchmark of the same scenes, `mbench.mjs`): each scene's state is put in at the start of the main loop and run from a snapshot, with the random numbers put back, so the figures do not move with the game's play. The solid builds are capped at 25 frames a second.
 
-The parasite is a 4 MHz 65C02 with the Master host and 3 MHz with the Model B host. Combat is held by the cap; there the parasite's own work drops by 8.5% with the Master host and 8.3% with the Model B host against a48f530, the build before the Electron port's findings came to the Tube by way of the Master port (the planet's rows, the text rows, the stars' erase and the dots, LL9's and the stardust's in-lining, the rasteriser's row runs and polygon edges, the stardust's divide cache, the circle engine's and the lighting's in-lining). The sun scene gains most: the sun is filled as a disc, and the game no longer works out the original's sun one line a row underneath it. The Master port's back-port of the CPC port's findings (docs/BACKPORT_LOG.md) then takes 0.3 to 2.2% off every scene's parasite work (combat's: 45,054 to 44,044 cycles with the Master host, 59,154 to 58,272 with the Model B's; the sun 82,280 to 80,913 and 105,412 to 103,441), and 4.4% off the gate's flight run (123,836 to 118,370 parasite cycles a flight iteration), whose stardust and ships it touches most.
+| Scene | The original | Master port | Tube, Master host | Tube, Model B host |
+|---|---:|---:|---:|---:|
+| Flight | 8.54 | 13.69 | 23.71 | 18.02 |
+| Combat | 16.47 | 20.55 | 25.51 | 24.28 |
+| Beach ball | 8.62 | 12.40 | 23.36 | 17.98 |
+| Sun | 9.34 | 15.63 | 24.66 | 19.31 |
+| Docking | 7.34 | 6.73 | 14.09 | 11.20 |
+| Station's zone | 6.61 | 7.58 | 13.98 | 10.83 |
+| Rear view | 8.17 | 12.25 | 24.28 | 18.30 |
+
+The parasite is a 4 MHz 65C02 with the Master host and 3 MHz with the Model B host. Against the original, the Tube version is 1.9 to 3.0 times as fast in every scene but combat with the Master host, and 1.5 to 2.2 times with the Model B host; combat, 1.55 and 1.47 times, is held by the cap. Docking and the station's zone, where the station's faces cover most of the screen, gain least.
 
 ## Testing
 
