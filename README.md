@@ -54,28 +54,27 @@ The Master host keeps the Master port's screen (two buffers at `&4000`, one in s
 
 ## Speed
 
-In the Master port's gate run (a deterministic pilot's launches, fights, station approaches and hyperspace jumps over 10,000 iterations, the game state the original's at every one), the Tube version runs at 23.88 flight iterations per emulated second with the Master host and 22.78 with the Model B host, against the original's 15.43 (SNG47 drawing wireframes on a BBC Master, with the Master port's six patches): 1.548 and 1.476 times its speed. The Master port itself runs at 18.14 on the same run. The parasite's own work, waits for the host left out, is 118,370 of its cycles a flight iteration with the Master host (a 4 MHz parasite).
+Main-loop iterations per emulated second for the original (Acornsoft's SNG47 on a BBC Master, drawing wireframes) and the Tube version with each host, a 4 MHz parasite with the Master host and a 3 MHz one with the Model B host. The first row is the Master port's gate flight run (a deterministic pilot's launches, fights, station approaches and hyperspace jumps over 10,000 iterations, with the six patches to the original described under "Testing"); the rest are seven frozen scenes timed by `tube/tools/tbench.mjs`, the original's by `mbench.mjs` on the same scenes, each put in at the start of the main loop and run from a snapshot with the random numbers put back, so that the figures do not move with the game's play. "Speed" is the Tube version's iterations per second over the original's.
 
-Main-loop iterations per emulated second in seven frozen scenes (`tube/tools/tbench.mjs`; the original's and the Master port's figures are from the Master port's benchmark of the same scenes, `mbench.mjs`): each scene's state is put in at the start of the main loop and run from a snapshot, with the random numbers put back, so the figures do not move with the game's play. The solid builds are capped at 25 frames a second.
+| Scene | The original | Master host | Model B host | Speed, Master host | Speed, Model B host |
+|---|---:|---:|---:|---:|---:|
+| Gate flight run | 15.43 | 23.88 | 22.78 | 1.55 | 1.48 |
+| Flight | 8.54 | 23.71 | 18.02 | 2.78 | 2.11 |
+| Combat | 16.47 | 25.51 | 24.28 | 1.55 | 1.47 |
+| Beach ball | 8.62 | 23.36 | 17.98 | 2.71 | 2.09 |
+| Sun | 9.34 | 24.66 | 19.31 | 2.64 | 2.07 |
+| Docking | 7.34 | 14.09 | 11.20 | 1.92 | 1.53 |
+| Station's zone | 6.61 | 13.98 | 10.83 | 2.11 | 1.64 |
+| Rear view | 8.17 | 24.28 | 18.30 | 2.97 | 2.24 |
 
-| Scene | The original | Master port | Tube, Master host | Tube, Model B host |
-|---|---:|---:|---:|---:|
-| Flight | 8.54 | 13.69 | 23.71 | 18.02 |
-| Combat | 16.47 | 20.55 | 25.51 | 24.28 |
-| Beach ball | 8.62 | 12.40 | 23.36 | 17.98 |
-| Sun | 9.34 | 15.63 | 24.66 | 19.31 |
-| Docking | 7.34 | 6.73 | 14.09 | 11.20 |
-| Station's zone | 6.61 | 7.58 | 13.98 | 10.83 |
-| Rear view | 8.17 | 12.25 | 24.28 | 18.30 |
-
-The parasite is a 4 MHz 65C02 with the Master host and 3 MHz with the Model B host. Against the original, the Tube version is 1.9 to 3.0 times as fast in every scene but combat with the Master host, and 1.5 to 2.2 times with the Model B host; combat, 1.55 and 1.47 times, is held by the cap. Docking and the station's zone, where the station's faces cover most of the screen, gain least.
+The Tube version's frame rate is capped at 25 frames a second, and combat is held by the cap.
 
 ## Testing
 
 Every change was checked against Acornsoft's release (SNG47) and against the Master port:
 
 * **The gate** (`sh tube/tools/tgate.sh DIR`, on both hosts) runs the recorded game for 16,002 iterations in lockstep with SNG47, comparing the game state at every iteration (with the Master port's six patches to the original, which make the same game changes as the port: see [its README](https://github.com/ebenupton/solid-elite-bbc-master#testing)); requires every frame and the dashboard to be pixel-identical with the Master port's; saves and loads commanders and compares the files byte for byte with the original's; and checks a crash, the station, dockings with every mission briefing and debriefing and an escape pod (no overlay load between two frames of a rotating ship), the overlay storage and swaps (none within the space view), the internal co-processor, and the speeds.
-* **A soak against SNG47**: 28 long sessions played by Dom Pajak's [elite-agent](https://github.com/8bitkick/elite-agent) (14 a host, 1.79 million iterations), replayed on the Tube version and the original in lockstep, found three ways in which the Tube version's disc commands did not do what the original's do, all after SNG47's own DELT bug (a delete overwrites the first byte of the next save's command): a save command in lower case was not sent to the host, the Master host crashed on an unrecognised command (it had taken the MOS's page `&DF00` for itself), and a load of the overlay holding the save command undid the bug's damage. All three are fixed, and `tube/tools/tbadsave.mjs` checks on both hosts that every such command is answered as SNG47 answers it. (The three repros, `master/tools/agentplay/repro/tube-oscli-lowercase-save.jsonl`, `tube-badcommand-hostcrash.jsonl` and `tube-delt-savosc.jsonl`, still replay in lockstep on both hosts, but were recorded before the planet's half steps: the original now leaves those sessions before the commands they were cut for.) A second soak, of the build with the Master port's back-port of the CPC port's findings (24 sessions, 12 a host, 591,806 iterations), found one bug the back-port brought: a laser hit on the space station set its energy to 2 (a store moved into the target of a branch), fixed as in the Master port; `repro/tube-ma14-station-energy.jsonl` replays it.
+* **Soak tests** replay long sessions played by Dom Pajak's [elite-agent](https://github.com/8bitkick/elite-agent) on the Tube version and the original in lockstep, on both hosts: over two million iterations, with saves, loads and the disc menu. `tube/tools/tbadsave.mjs` checks on both hosts that every disc command after SNG47's own DELT bug (a delete overwrites the first byte of the next save's command) is answered as SNG47 answers it.
 * **Posed scenes** (`sh tube/tools/tscenes.sh DIR`): 13 planet and sun scenes compared frame by frame with the Master port, with no disc row dropped or drawn whole; `tube/tools/tdrows.mjs` checks every disc row the parasite sends against what the row must show.
 
 The tests need files that are not in this repository, which you must supply:
