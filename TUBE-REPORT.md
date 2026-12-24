@@ -8,6 +8,36 @@ first).
 Maps and protocol: `docs/TUBE-MAP.md`; the plan with what happened:
 `docs/TUBE-PLAN.md` section 7.
 
+## The lens flare in every view (branch `cpc-backport`, 2026-12-24)
+
+The Master port's 277d85c: `f_flt` (master/src/gfx-flare.asm) no longer
+requires the front view (`LDA VIEW : ORA F_SUX+1 : ORA F_SUY+1` became
+`LDA F_SUX+1 : ORA F_SUY+1`), and nor does the parasite's `fl_arm`
+(tube/src/p-probe.asm), which arms the probes on the same tests: the sun in
+the rear and side views now has its flare. `F_SUX` and `F_SUY` are `SUN`'s
+projection for the view on show; the probes, `FL_BEH` and the dirty rows
+know nothing of the view. The in-tree Master port's disc is byte-identical
+with 277d85c's.
+
+The pixel references are made again from it (scratch/master-ref.ssd,
+scratch/fbref, scratch/dashref; the old ones kept as master-ref-f40b8a8.ssd,
+fbref-prev-f40b8a8 and dashref-prev-f40b8a8). Against the old reference
+run1's frames change in two stretches, 7190-7306 and 14158-14909, the
+sun in the left view (and in the right view at 7306), flared now; the
+dashboard is unchanged (4,968 matched). tfbreplay.mjs --dumpn over
+7185-7310 shows the flare drawn in the left view, both buffers, and
+nothing left of it after the change to the right view.
+
+The gate (tube/tools/tgate.sh, MAXJ=1) passes on both hosts: the Master
+port byte-identical, lockstep 16,002 and TUBEINT 602 clean, storage 100
+pages 0 differ, pixels 15,325 and dashboard 4,967 matched 0 mismatched,
+saves, crash, station, docking, overlays (none within the space view), the
+sun's parking, dead registers and the reference proofs. Flight 1000-1400:
+23.46 it/s with the Master host (85,269 cycles; 85,270 before) and 20.73
+with the Model B host (96,492; 96,592). The frozen rear-view scene (tbench
+--pin --scene rear; its sun is not in the rear view): 24.25 and 18.24 it/s
+(the README's 24.28 and 18.30, within noise).
+
 ## The Master port's back-port of the CPC port's findings (branch `cpc-backport`, 2026-12-22)
 
 The Master port took the CPC port's findings in about fifty commits (its

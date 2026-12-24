@@ -30,7 +30,7 @@
 \       Area: ovl S
 
 \ fl_arm: (F_FRAME, after f_disc2) the probes armed if f_flt will run the
-\ flare (its tests: the sun drawn, the front view, its centre on the screen)
+\ flare (its tests: the sun drawn, its centre on the screen, in any view)
 
 .fl_arm
  JSR fp_off             \ (not armed)
@@ -42,8 +42,7 @@
  BPL qfa1
  LDA GSUNON
  BEQ pfa0
- LDA VIEW
- ORA F_SUX+1
+ LDA F_SUX+1
  ORA F_SUY+1
  BNE pfa0
  LDA F_SUX

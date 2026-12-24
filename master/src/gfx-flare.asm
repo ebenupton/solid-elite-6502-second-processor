@@ -6,7 +6,7 @@
 \ From the demo port's lens flare (src/flare*.asm and docs/FLARE.md there),
 \ with the same recipe, arithmetic and pixels; its model is
 \ master/tools/flare.py, which also generates the tables below.
-\ When SUN has drawn the sun this frame, in the front view, with its centre on
+\ When SUN has drawn the sun this frame, in any view, with its centre on
 \ the screen (x 1..255, y 0..191) and not inside the planet's disc, eight
 \ ghosts go over the frame after the lasers and before the text, sights and
 \ stars: at C + k D / 8 (C = (128, 96), D = sun - C), six dithered discs and
@@ -42,7 +42,7 @@
 \ (the sun in sight): k_clear in K mode, and the rows written (Y .. X, if
 \ any) into the repair's row range through R_MARKDIRTY.
 \ The frame layer's f_flt (at this file's end) makes the tests that need
-\ bank 6's state (the view, the sun's centre on the screen, not behind the
+\ bank 6's state (the sun's centre on the screen, not behind the
 \ planet: F_HW) and enters R_FLARE through T_FLARE. ACCCON X is as the frame
 \ layer has it, mapping the back buffer at &4000-&7FFF, so fl_or writes
 \ either buffer with no switching. Everything this code reads is in bank 6,
@@ -95,7 +95,7 @@ FLHMAX = 26             \ the ring round the sun only for a sun this small
 
 
 \ R_FLARE: the flare over this frame (from f_flt, bank 6, through T_FLARE,
-\ when the sun's centre is on the screen in the front view and not behind the
+\ when the sun's centre is on the screen, in any view, and not behind the
 \ planet; fl_dx, fl_dy set), X: this buffer's R_DIRTYL page, Y: its R_DIRTYR
 \ page.
 
@@ -766,10 +766,11 @@ ASSERT HI(fl_htab) = HI(P% - 1)
 \ (The Tube's parasite: f_flt is resident, the flare in overlay S)
 
 \ f_flt: F_FRAME's text step, after the flare (in place of JSR f_text2).
-\ Without the sun (GSUNON = 0) it costs a test. With it: when the view is
-\ the front one and the sun's centre is on the screen (x 1..255, y 0..191),
-\ the flare (R_FLARE, through T_FLARE) with fl_dx and fl_dy (the
-\ centre less (128, 96)) and this buffer's dirty extents' pages. R_FLARE's
+\ Without the sun (GSUNON = 0) it costs a test. With it: when the sun's
+\ centre is on the screen (x 1..255, y 0..191), in any view (F_SUX and
+\ F_SUY are SUN's projection for the view on show), the flare (R_FLARE,
+\ through T_FLARE) with fl_dx and fl_dy (the centre less (128, 96)) and
+\ this buffer's dirty extents' pages. R_FLARE's
 \ probes see what hides the sun: ships, and the planet, which f_disc2 keeps
 \ in front of a smaller (further) sun, so there is no test that the centre
 \ is outside the planet's disc.
@@ -777,9 +778,8 @@ ASSERT HI(fl_htab) = HI(P% - 1)
 .f_flt
  LDA GSUNON
  BEQ flt9
- LDA VIEW               \ the front view, and the sun's centre on the
- ORA F_SUX+1            \ screen: x 1..255, y 0..191
- ORA F_SUY+1
+ LDA F_SUX+1            \ the sun's centre on the screen: x 1..255,
+ ORA F_SUY+1            \ y 0..191
  BNE flt9
  LDA F_SUX
  BEQ flt9
